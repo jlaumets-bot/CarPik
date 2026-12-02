@@ -93,3 +93,19 @@ Armatuurlaud on `site/index.html` (Carpiki prototüüp, mis loeb `site/report.js
 - **Mudelite kokkusobitamine** kasutab mudeli esimest sõna (BMW ja Mercedese seeriad ühtlustatud). Mõni paar läheb valesti (nt "Grand C-Max" ja "C-Max"). Vaata esimesi nimekirju kriitiliselt.
 - **Müügiaeg** ("Müügiaeg umbes N p") tuleb auto24 kuulutuste eemaldamise ajast. Esimestel nädalatel pole andmeid ja näidatakse seadetes olevat laoaega (30 p).
 - Andmebaas elab GitHub Actions cache'is (kustub 7 päeva kasutamatuse järel). Kui see kaob, ehitab esmaspäevane auto24 värskendus koduturu uuesti üles; ajalugu (hinnalangused, müügiajad) läheb kaotsi. Varukoopia on Actions artefaktina 14 päeva.
+
+## TikToki igapäevane video
+
+`python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) 1 auto ja teeb sellest
+27-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
+Video näitab: kust auto tuleb, mitu kuulutust Carpik läbi vaatas, ostuhinna, kõik kulud (transport,
+registreerimistasu, ettevalmistus, käibemaks), Eesti turuhinna auto24 võrdluste põhjal ja kasumi.
+
+- Igaöine töövoog teeb video automaatselt ja paneb selle GitHub Actionsi artefaktiks (`tiktok-…`, 7 päeva).
+- **Postitamine on käsitsi.** Vaata video üle, siis postita. Kood ise midagi ei postita.
+- Iga video kannab silti "NÄIDE": kasum on hinnang, mitte tehtud tehing.
+- `settings.yaml` → `tiktok.hold_back_top_n`: mitu parimat autot videotest välja jätta, et maksvatel
+  klientidel jääks eelis. Praegu 0 (kliente veel pole).
+- Fotod on illustreerivad (Wikimedia Commons, autorid postituse tekstis). Kuulutuse fotosid ei kasutata,
+  sest need kuuluvad müüjale. Kui mudelil fotot pole, näidatakse marki suure tekstina.
+- Kohalikult: `pip install playwright && python -m playwright install chromium`, vaja ka `ffmpeg`.

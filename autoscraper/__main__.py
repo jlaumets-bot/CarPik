@@ -5,6 +5,7 @@
   python -m autoscraper run --fixtures tests/fixtures   # ilma Apifyta, näidisandmetega
   python -m autoscraper report              # ainult ostunimekiri olemasolevast andmebaasist
   python -m autoscraper probe               # 5 kirjet igast allikast: kontrolli väljanimesid
+  python -m autoscraper tiktok              # TikToki video(d) tänasest ostunimekirjast -> tiktok/<kuupäev>/
 """
 from __future__ import annotations
 
@@ -157,12 +158,14 @@ def probe(sources: dict, settings: dict, rates: dict, only: str | None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="autoscraper")
-    ap.add_argument("cmd", choices=["run", "report", "probe"])
+    ap.add_argument("cmd", choices=["run", "report", "probe", "tiktok"])
     ap.add_argument("--only", help="ainult see allikas (nimi sources.yaml-ist)")
     ap.add_argument("--fixtures", type=Path, help="loe kirjed failidest Apify asemel")
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "autoscraper.db")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     ap.add_argument("--force", action="store_true", help="käivita ka iganädalased allikad")
+    ap.add_argument("--count", type=int, help="tiktok: mitu videot (vaikimisi settings.yaml)")
+    ap.add_argument("--dry", action="store_true", help="tiktok: ainult tekstid, ilma videota")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -170,6 +173,12 @@ def main(argv=None):
     rates = settings["fx_fallback"] if a.fixtures else fx.rates_to_eur(settings["fx_fallback"])
     if a.cmd == "probe":
         return probe(sources, settings, rates, a.only)
+    if a.cmd == "tiktok":
+        from . import tiktok
+        t = settings.get("tiktok", {})
+        tiktok.run(ROOT, a.today, a.count or t.get("count", 1), t.get("hold_back_top_n", 0),
+                   t.get("min_profit_eur", 800), t.get("fps", 30), a.dry)
+        return
     db = DB(a.db)
     try:
         summary = None

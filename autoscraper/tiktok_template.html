@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="et">
+<head>
+<meta charset="utf-8">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0d1726;--bg2:#13213a;--ink:#fff;--muted:#9fb0cc;--accent:#2343c8;--accent2:#3d5cf0;--signal:#ffcc1f;--pos:#2fd486;--line:#263856;
+  --display:"Archivo",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:var(--ink);font-family:var(--display)}
+#stage{position:absolute;inset:0;background:radial-gradient(1200px 900px at 85% 10%,#1d3270 0%,transparent 60%),radial-gradient(900px 900px at 0% 100%,#132a5c 0%,transparent 55%),var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:120px 120px;opacity:.18}
+.top{position:absolute;left:72px;top:130px;right:180px;display:flex;align-items:center;justify-content:space-between}
+.logo{display:flex;align-items:center;gap:18px;font-weight:800;font-size:52px;font-stretch:112%;letter-spacing:-.035em}
+.logo svg{width:68px;height:68px}
+.badge{font:600 30px/1 var(--mono);letter-spacing:.08em;background:var(--signal);color:#0d1726;padding:14px 20px;border-radius:12px}
+.scene{position:absolute;left:72px;right:180px;top:300px;bottom:400px;display:flex;flex-direction:column;justify-content:center;opacity:0}
+.kicker{font:600 34px/1.2 var(--mono);color:var(--signal);letter-spacing:.06em;text-transform:uppercase}
+.h1{font-weight:900;font-size:118px;line-height:.95;letter-spacing:-.04em;font-stretch:105%}
+.h2{font-weight:700;font-size:64px;line-height:1.05;letter-spacing:-.02em;color:var(--muted)}
+.route{display:flex;align-items:center;gap:28px;margin-bottom:56px}
+.plate{font:800 64px/1 var(--display);background:#fff;color:#0d1726;border-radius:16px;padding:18px 28px;display:flex;align-items:center;gap:16px;border:5px solid #0d1726;box-shadow:0 0 0 4px #fff}
+.plate i{font-style:normal;background:var(--accent);color:#fff;font-size:28px;padding:10px 10px;border-radius:6px;line-height:1}
+.arrow{flex:1;height:8px;background:linear-gradient(90deg,var(--signal) 50%,transparent 50%);background-size:40px 8px;position:relative}
+.km{font:600 30px/1 var(--mono);color:var(--muted);margin-top:18px}
+.photo{width:100%;height:520px;border-radius:32px;background:#1a2a48 center/cover no-repeat;margin-bottom:44px;position:relative;overflow:hidden}
+.photo .credit{position:absolute;right:16px;bottom:12px;font:500 20px/1 var(--mono);color:#fff;opacity:.7;text-shadow:0 1px 4px #000}
+.nophoto{display:flex;align-items:center;justify-content:center;font-weight:900;font-size:150px;color:var(--accent2);letter-spacing:-.05em}
+.chips{display:flex;gap:16px;flex-wrap:wrap;margin-bottom:44px}
+.chip{font:600 34px/1 var(--mono);border:3px solid var(--line);border-radius:999px;padding:16px 26px;color:#dfe7f5}
+.big{font-weight:900;font-size:150px;line-height:1;letter-spacing:-.045em;font-variant-numeric:tabular-nums}
+.label{font-weight:700;font-size:46px;color:var(--muted);margin-bottom:12px}
+.rows{display:flex;flex-direction:column;gap:6px;margin-top:36px}
+.row{display:flex;justify-content:space-between;align-items:baseline;font-size:50px;font-weight:700;padding:20px 0;border-bottom:3px solid var(--line);opacity:0}
+.row b{font:600 52px/1 var(--mono);font-variant-numeric:tabular-nums}
+.row.total{border-bottom:none;border-top:6px solid #fff;margin-top:10px;font-size:58px}
+.row.total b{font-size:62px;color:var(--signal)}
+.dots{position:relative;height:160px;margin-top:60px;border-top:3px solid var(--line)}
+.dot{position:absolute;top:-17px;width:30px;height:30px;border-radius:50%;background:var(--accent2);border:4px solid var(--bg);opacity:0}
+.dotlbl{position:absolute;top:40px;font:600 28px/1 var(--mono);color:var(--muted);transform:translateX(-50%)}
+.profit{font-weight:900;font-size:230px;line-height:1;letter-spacing:-.05em;color:var(--pos);font-variant-numeric:tabular-nums}
+.note{font:500 30px/1.35 var(--mono);color:var(--muted);margin-top:56px;max-width:820px}
+.cta .logo{font-size:120px;gap:34px}
+.cta .logo svg{width:150px;height:150px}
+.cta .h2{margin-top:56px;color:#fff}
+.pill{display:inline-block;margin-top:56px;font:800 54px/1 var(--display);background:var(--signal);color:#0d1726;padding:28px 40px;border-radius:20px}
+.stat{margin-top:40px}.flags{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}.flags .plate{font-size:44px;padding:12px 18px;opacity:0}.flags .plate i{font-size:22px}
+.bar{position:absolute;left:72px;right:180px;top:236px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}
+.bar div{height:100%;background:var(--signal);width:0}
+</style>
+</head>
+<body>
+<div id="stage">
+  <div class="grid"></div>
+  <div class="top" id="top">
+    <div class="logo"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2343c8"/><path d="M19.2 9.3A6.6 6.6 0 1 0 19.2 18.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.2" cy="14" r="1.9" fill="#ffcc1f"/></svg><span>carpik</span></div>
+    <div class="badge">NÄIDE</div>
+  </div>
+  <div class="bar"><div id="bar"></div></div>
+
+  <section class="scene" id="s1">
+    <div class="route"><div class="plate"><i>EU</i><span id="cc"></span></div><div class="arrow" id="arrow"></div><div class="plate"><i>EU</i>EE</div></div>
+    <div class="kicker" id="s1k"></div>
+    <div class="h1" id="title" style="margin-top:24px"></div>
+    <div class="h2" id="s1q" style="margin-top:40px">Kas toomine tasub ära?</div>
+  </section>
+
+  <section class="scene" id="s0">
+    <div class="kicker">Mida Carpik sinu eest tegi</div>
+    <div class="stat"><div class="big" id="scan"></div><div class="h2">kuulutust läbi vaadatud 7 päevaga</div></div>
+    <div class="flags" id="flags"></div>
+    <div class="stat"><div class="big" id="onlist" style="color:var(--signal)"></div><div class="h2">kasumlikku autot hommikuses nimekirjas. See on üks neist.</div></div>
+  </section>
+
+  <section class="scene" id="s2">
+    <div class="photo" id="photo"><span class="credit" id="credit"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="label" id="buylbl"></div>
+    <div class="big" id="buy"></div>
+  </section>
+
+  <section class="scene" id="s3">
+    <div class="kicker">Kulud Eestisse jõudmiseni</div>
+    <div class="rows" id="rows"></div>
+  </section>
+
+  <section class="scene" id="s4">
+    <div class="kicker">Sama auto Eestis</div>
+    <div class="label" style="margin-top:30px" id="complbl"></div>
+    <div class="big" id="sale"></div>
+    <div class="dots" id="dots"></div>
+  </section>
+
+  <section class="scene" id="s5">
+    <div class="kicker">Hinnanguline kasum</div>
+    <div class="profit" id="profit" style="margin-top:30px"></div>
+    <div class="h2" id="margin" style="margin-top:28px"></div>
+    <div class="note">NÄIDE. Arvutus põhineb kuulutuse hinnal ja meie eeldustel, mitte tehtud tehingul.</div>
+  </section>
+
+  <section class="scene cta" id="s6">
+    <div class="logo"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2343c8"/><path d="M19.2 9.3A6.6 6.6 0 1 0 19.2 18.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.2" cy="14" r="1.9" fill="#ffcc1f"/></svg><span>carpik</span></div>
+    <div class="h2">Iga hommik kell 7:00 sinu ostunimekiri. Kasum juba arvutatud.</div>
+    <div><span class="pill">Link profiilis</span></div>
+  </section>
+</div>
+<script>
+const D = /*__DATA__*/null;
+const $ = id => document.getElementById(id);
+const fmt = n => Math.round(n).toLocaleString("en-US").replace(/,/g, " ") + " €";
+const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const ease = x => 1 - Math.pow(1 - clamp(x), 3);
+// stseenid: [algus, lõpp]
+const S = {s1: [0, 3.4], s0: [3.4, 6.8], s2: [6.8, 10.6], s3: [10.6, 17.8], s4: [17.8, 21.0], s5: [21.0, 24.8], s6: [24.8, 27.8]};
+const TOTAL = 27.6;
+const T = 0.35; // üleminek
+
+$("cc").textContent = D.country;
+$("s1k").textContent = `${D.country_name} → Eesti · ${D.route_km} km`;
+$("title").textContent = `${D.title} ${D.year}`;
+if (D.photo) { $("photo").style.backgroundImage = `url("${D.photo}")`; $("credit").textContent = "Illustreeriv foto"; }
+else { $("photo").classList.add("nophoto"); $("photo").textContent = D.title.split(" ")[0]; }
+$("chips").innerHTML = [D.year, D.km ? D.km.toLocaleString("en-US").replace(/,/g, " ") + " km" : "", D.fuel]
+  .filter(Boolean).map(x => `<span class="chip">${x}</span>`).join("");
+$("buylbl").textContent = `Hind ${D.country_name}s` + (D.vat_mode === "net" ? " (ilma KM-ta)" : "");
+const rows = [
+  [D.vat_mode === "net" ? "Ostuhind (ilma KM-ta)" : "Ostuhind", D.buy],
+  ["Transport", D.transport],
+  ["Registreerimistasu", D.reg],
+  ["Ettevalmistus ja reserv", D.other],
+  [D.vat_mode === "net" ? "Käibemaks müügilt" : "Käibemaks (kasuminorm)", D.vat],
+];
+$("rows").innerHTML = rows.map(([l]) => `<div class="row"><span>${l}</span><b></b></div>`).join("")
+  + `<div class="row total"><span>Kokku</span><b></b></div>`;
+$("complbl").textContent = `${D.comps} sarnast kuulutust auto24-s, oodatav müügihind`;
+const cp = D.comp_prices.length ? D.comp_prices : [D.sale];
+const lo = Math.min(...cp, D.sale) * 0.97, hi = Math.max(...cp, D.sale) * 1.03;
+$("dots").innerHTML = cp.map(p => `<div class="dot" style="left:calc(${((p - lo) / (hi - lo)) * 100}% - 15px)"></div>`).join("")
+  + `<div class="dotlbl" style="left:0;transform:none">${fmt(lo)}</div><div class="dotlbl" style="left:auto;right:0;transform:none">${fmt(hi)}</div>`;
+$("margin").textContent = `Marginaal ${String(D.margin_pct).replace(".", ",")}%`;
+
+function vis(id, t) {
+  const [a, b] = S[id];
+  const inn = ease((t - a) / T), out = id === "s6" ? 1 : 1 - ease((t - (b - T)) / T);
+  const o = Math.min(inn, out);
+  const el = $(id);
+  el.style.opacity = o;
+  el.style.transform = `translateY(${(1 - inn) * 60 - (1 - out) * 60}px)`;
+  return t - a;
+}
+
+const cs = (D.countries && D.countries.length ? D.countries : [D.country]);
+$("flags").innerHTML = cs.map(c => `<div class="plate"><i>EU</i>${c}</div>`).join("");
+
+window.render = function (t) {
+  $("bar").style.width = (clamp(t / TOTAL) * 100) + "%";
+  $("top").style.opacity = t > S.s6[0] ? 1 - ease((t - S.s6[0]) / T) : 1;
+  let k;
+  k = vis("s1", t);
+  $("arrow").style.clipPath = `inset(0 ${100 - ease(k / 1.2) * 100}% 0 0)`;
+  $("title").style.opacity = ease((k - 0.5) / 0.5);
+  $("s1q").style.opacity = ease((k - 1.3) / 0.5);
+  k = vis("s0", t);
+  $("scan").textContent = Math.round((D.scanned || 0) * ease((k - 0.2) / 1.2)).toLocaleString("en-US").replace(/,/g, "\u00a0");
+  document.querySelectorAll(".flags .plate").forEach((f, i) => { const e = ease((k - 0.6 - i * 0.12) / 0.3); f.style.opacity = e; f.style.transform = `translateY(${(1 - e) * 30}px)`; });
+  $("onlist").textContent = Math.round((D.on_list || 0) * ease((k - 1.6) / 0.8));
+  k = vis("s2", t);
+  $("photo").style.transform = `scale(${1.08 - 0.08 * ease(k / 4)})`;
+  $("buy").textContent = fmt(D.buy * ease((k - 0.8) / 1.4));
+  k = vis("s3", t);
+  const r = document.querySelectorAll(".row");
+  let sum = 0;
+  rows.forEach(([, v], i) => {
+    const kk = (k - 0.4 - i * 1.05);
+    r[i].style.opacity = ease(kk / 0.4);
+    r[i].style.transform = `translateX(${(1 - ease(kk / 0.4)) * 40}px)`;
+    r[i].querySelector("b").textContent = fmt(v * ease(kk / 0.7));
+    sum += v;
+  });
+  const kt = k - 0.4 - rows.length * 1.05 - 0.2;
+  r[rows.length].style.opacity = ease(kt / 0.4);
+  r[rows.length].querySelector("b").textContent = fmt(sum * ease(kt / 0.8));
+  k = vis("s4", t);
+  $("sale").textContent = fmt(D.sale * ease((k - 0.3) / 1.2));
+  document.querySelectorAll(".dot").forEach((d, i) => d.style.opacity = ease((k - 0.6 - i * 0.12) / 0.25));
+  k = vis("s5", t);
+  const pv = D.profit * ease((k - 0.3) / 1.6);
+  $("profit").textContent = (pv >= 0 ? "+" : "−") + fmt(Math.abs(pv));
+  $("profit").style.transform = `scale(${0.9 + 0.1 * ease((k - 0.3) / 1.6)})`;
+  $("profit").style.transformOrigin = "left center";
+  vis("s6", t);
+};
+document.fonts.ready.then(() => {
+  const go = () => { render(0); window.ready = true; };
+  if (D.photo) { const im = new Image(); im.onload = im.onerror = go; im.src = D.photo; } else go();
+});
+</script>
+</body>
+</html>

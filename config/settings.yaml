@@ -66,3 +66,10 @@ fx_fallback:
   PLN: 0.235
   CHF: 1.06
   EUR: 1.0
+
+# TikToki igapäevane video (python -m autoscraper tiktok). Postitamine käsitsi pärast ülevaatust.
+tiktok:
+  count: 1                 # mitu videot päevas
+  hold_back_top_n: 0       # mitu parimat autot jäetakse videotest välja (klientide eelis). Praegu 0: näitame parimaid.
+  min_profit_eur: 800
+  fps: 30
