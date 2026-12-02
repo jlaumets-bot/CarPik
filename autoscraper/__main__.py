@@ -1,0 +1,185 @@
+"""Käsurida.
+
+  python -m autoscraper run                 # igaöine töö: Apify -> andmebaas -> ostunimekiri -> site/
+  python -m autoscraper run --only blocket  # ainult üks allikas
+  python -m autoscraper run --fixtures tests/fixtures   # ilma Apifyta, näidisandmetega
+  python -m autoscraper report              # ainult ostunimekiri olemasolevast andmebaasist
+  python -m autoscraper probe               # 5 kirjet igast allikast: kontrolli väljanimesid
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import logging
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+from . import config, costs, fx, report
+from .db import DB
+from .matching import Comparables, SpecFiller
+from .normalize import normalize
+
+log = logging.getLogger("autoscraper")
+ROOT = config.ROOT
+
+
+def due_today(src: dict, name: str, db: DB, today: date, force: bool) -> bool:
+    if force or src.get("schedule", "daily") == "daily":
+        return True
+    return today.weekday() == 0 or not db.has_source(name)   # weekly: esmaspäeval või kui andmeid pole
+
+
+def actor_inputs(src: dict, values: dict) -> list[dict]:
+    if src.get("per_make"):
+        return [config.fill(src["input"], {**values, "make": m}) for m in src["per_make"]]
+    return [config.fill(src["input"], values)]
+
+
+def fetch(name: str, src: dict, inputs: list[dict], fixtures: Path | None):
+    """Tagastab (kirjed, kulu USD, kas kõik käivitused õnnestusid)."""
+    if fixtures:
+        f = fixtures / f"{name}.json"
+        return (json.loads(f.read_text(encoding="utf-8")) if f.exists() else []), 0.0, True
+    from .apify import Apify, ApifyError
+    api = Apify()
+    items, usd, ok = [], 0.0, True
+    for inp in inputs:
+        try:
+            run, got = api.run(src["actor"], inp)
+            items += got
+            usd += run.get("usageTotalUsd") or 0.0
+        except ApifyError as e:
+            ok = False
+            log.error("%s: %s", name, e)
+    return items, usd, ok
+
+
+def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only: str | None,
+           fixtures: Path | None, force: bool) -> dict:
+    values = config.placeholders(settings, rates, today)
+    summary = {}
+    for name, src in sources.items():
+        if not src.get("enabled") or (only and name != only):
+            continue
+        if not due_today(src, name, db, today, force or bool(fixtures)):
+            log.info("%s: täna ei käivitu (%s)", name, src.get("schedule"))
+            continue
+        raw, usd, ok = fetch(name, src, actor_inputs(src, values), fixtures)
+        cur = src.get("currency", "EUR")
+        rows = [r for r in (normalize(name, src["site"], src["country"], x, cur, rates, today) for x in raw) if r]
+        st = db.upsert(rows, src["role"], today)
+        if src["role"] == "home" and ok and rows and not fixtures:
+            st["closed"] = db.close_unseen(name, today)   # täisvärskendus: nägemata = müüdud
+        db.log_run(name, today, len(raw), usd, "ok" if ok else "partial")
+        summary[name] = {"raw": len(raw), "kept": len(rows), "usd": round(usd, 3), **st}
+        log.info("%s: %s", name, summary[name])
+    return summary
+
+
+def in_filters(car: dict, settings: dict, today: date) -> bool:
+    f = settings["filters"]
+    p = car.get("net_price_eur") or car["price_eur"]
+    return (f["price_min_eur"] <= p <= f["price_max_eur"] and car["year"] >= today.year - f["max_age_years"]
+            and (car.get("mileage_km") or 0) <= f["mileage_max_km"])
+
+
+def build_report(db: DB, settings: dict, today: date, run_summary: dict | None = None) -> list[dict]:
+    m, rcfg = settings["matching"], settings["report"]
+    home = db.active("home", today - timedelta(days=m["comps_max_age_days"]))
+    cands = db.active("source", today - timedelta(days=rcfg["candidate_max_age_days"]))
+    comps = Comparables(home, m)
+    specs = SpecFiller(cands)
+    dom = db.days_on_market()
+    cards, checked = [], 0
+    for car in cands:
+        if not in_filters(car, settings, today):
+            continue
+        checked += 1
+        est = comps.estimate(car)
+        if not est:
+            continue
+        car = specs.fill(car)
+        cost = costs.compute(car, est["sale"], settings, today)
+        if car.get("spec_borrowed"):
+            cost["tax_estimated"] = True
+            cost["tax_notes"] = ["CO2/mass võetud sama mudeli teistest kuulutustest"] + [
+                n for n in cost["tax_notes"] if "puudub" not in n]
+        if cost["profit"] < rcfg["min_profit_eur"] or cost["margin"] < rcfg["min_margin"]:
+            continue
+        days = dom.get((car["make"], car["model_key"]), settings["dealer"]["holding_days"])
+        cards.append(report.to_card(car, est, cost, days, today))
+    cards.sort(key=lambda c: c["profit"], reverse=True)
+    cards = cards[: rcfg["max_cars"]]
+    hist = db.run_history(7)
+    stats = {
+        "date": today.isoformat(),
+        "listingsChecked": db.listings_count(today - timedelta(days=7)),
+        "candidates": checked,
+        "homeListings": len(home),
+        "history": [h["n"] for h in hist],
+        "costUsd": round(sum(h["usd"] for h in hist[-1:]), 2) if hist else 0,
+        "runs": run_summary or {},
+    }
+    report.write(cards, stats, ROOT / "site")
+    log.info("Ostunimekiri: %d autot (%d kandidaati, %d koduturu kuulutust)", len(cards), checked, len(home))
+    return cards
+
+
+def probe(sources: dict, settings: dict, rates: dict, only: str | None):
+    from .apify import Apify
+    api = Apify()
+    values = config.placeholders(settings, rates)
+    out_dir = ROOT / "data" / "probe"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, src in sources.items():
+        if only and name != only:
+            continue
+        inp = actor_inputs(src, values)[0]
+        for k in ("maxResults", "maxItems"):
+            if k in inp:
+                inp[k] = 5
+        inp.pop("incrementalMode", None)   # ära riku igaöist olekut
+        inp.pop("onlyNew", None)
+        try:
+            _, items = api.run(src["actor"], inp)
+        except Exception as e:  # noqa: BLE001
+            print(f"\n=== {name}: VIGA {e}")
+            continue
+        (out_dir / f"{name}.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+        keys = sorted({k for it in items for k in it})
+        print(f"\n=== {name}: {len(items)} kirjet. Väljad: {', '.join(keys)}")
+        if items:
+            n = normalize(name, src["site"], src["country"], items[0], src.get("currency", "EUR"), rates)
+            print("Normaliseeritud:", json.dumps(n, ensure_ascii=False, indent=1) if n else
+                  "EI ÕNNESTUNUD (puudub mark/mudel/hind/aasta) -> täienda normalize.py")
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="autoscraper")
+    ap.add_argument("cmd", choices=["run", "report", "probe"])
+    ap.add_argument("--only", help="ainult see allikas (nimi sources.yaml-ist)")
+    ap.add_argument("--fixtures", type=Path, help="loe kirjed failidest Apify asemel")
+    ap.add_argument("--db", type=Path, default=ROOT / "data" / "autoscraper.db")
+    ap.add_argument("--today", type=date.fromisoformat, default=date.today())
+    ap.add_argument("--force", action="store_true", help="käivita ka iganädalased allikad")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+
+    settings, sources = config.load_settings(), config.load_sources()
+    rates = settings["fx_fallback"] if a.fixtures else fx.rates_to_eur(settings["fx_fallback"])
+    if a.cmd == "probe":
+        return probe(sources, settings, rates, a.only)
+    db = DB(a.db)
+    try:
+        summary = None
+        if a.cmd == "run":
+            summary = ingest(db, settings, sources, rates, a.today, a.only, a.fixtures, a.force)
+        build_report(db, settings, a.today, summary)
+        db.prune(a.today)
+    finally:
+        db.close()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

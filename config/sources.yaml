@@ -1,0 +1,157 @@
+# Apify aktorid iga allika jaoks.
+#
+# actor:     Apify aktori ID kujul "kasutaja~nimi"
+# schedule:  daily = iga öö; weekly = esmaspäeviti (ja alati, kui andmebaasis pole selle allika andmeid)
+# role:      source = välismaa ostukoht; home = koduturg (auto24, millega võrdleme)
+# input:     aktorile saadetav sisend. Väärtused {price_min} jne asendatakse settings.yaml filtritega.
+# verified:  kas sisendi väljanimed on aktori dokumentatsioonist kontrollitud (true)
+#            või tuletatud sama autori teiste aktorite järgi (false). Kontrolli: python -m autoscraper probe
+#
+# Hinnad (USD, 02.12.2026 Apify lehtedelt): mobile.de 0,59/1000, AutoScout24 0,49/1000,
+# Blocket 0,64-0,80/1000, Bilbasen 2,00/1000, Nettiauto 1,10/1000, auto24 0,02/käivitus + 2,00/1000.
+
+sources:
+  mobile_de:
+    enabled: true
+    role: source
+    country: DE
+    site: mobile.de
+    actor: blackfalcondata~mobile-de-scraper
+    schedule: daily
+    verified: true
+    usd_per_1000: 0.59
+    input:
+      category: CAR
+      priceMin: "{price_min}"
+      priceMax: "{price_max}"
+      yearMin: "{year_min}"
+      mileageMax: "{mileage_max}"
+      maxResults: 0
+      moreResults: true
+      includeDetails: true          # sama hind, annab CO2 ja massi
+      descriptionMaxLength: 600
+      incrementalMode: true
+      stateKey: autoscraper-mobilede
+      skipReposts: true
+      excludeKeywords: {keywords: ["Unfall", "Motorschaden", "Getriebeschaden", "Bastler", "Export"]}
+
+  autoscout24:
+    enabled: true
+    role: source
+    country: multi                 # riik tuleb iga kuulutuse juurest
+    site: AutoScout24
+    actor: blackfalcondata~autoscout24-scraper
+    schedule: daily
+    verified: false                # sama autor mis mobile.de; "countries" on dokumenteeritud, muud väljad tuletatud
+    usd_per_1000: 0.49
+    input:
+      countries: [AT, BE, NL, LU, FR, IT]   # DE jätame välja, see tuleb mobile.de-st
+      priceMin: "{price_min}"
+      priceMax: "{price_max}"
+      yearMin: "{year_min}"
+      mileageMax: "{mileage_max}"
+      maxResults: 0
+      incrementalMode: true
+      stateKey: autoscraper-as24
+
+  blocket:
+    enabled: true
+    role: source
+    country: SE
+    site: Blocket
+    actor: memo23~blocket-scraper
+    schedule: daily
+    verified: true
+    usd_per_1000: 0.80
+    currency: SEK
+    input:
+      # Blocketi filtrid on URL-is. Hinnad SEK-ides, läbisõit miilides (1 mil = 10 km).
+      startUrls:
+        - url: "https://www.blocket.se/mobility/search/car?price_from={price_min_sek}&price_to={price_max_sek}&year_from={year_min}&mileage_to={mileage_max_mil}"
+      detailLevel: basic
+      onlyNew: true
+      monitorId: autoscraper-blocket
+      maxItems: 20000
+
+  bilbasen:
+    enabled: true
+    role: source
+    country: DK
+    site: Bilbasen
+    actor: blackfalcondata~bilbasen-scraper
+    schedule: daily
+    verified: false                # incremental, priceFrom/priceTo dokumenteeritud; ülejäänud tuletatud
+    usd_per_1000: 2.00
+    currency: DKK
+    input:
+      priceFrom: "{price_min_dkk}"
+      priceTo: "{price_max_dkk}"
+      maxResults: 0
+      includeDetailPages: false
+      incrementalMode: true
+      stateKey: autoscraper-bilbasen
+
+  nettiauto:
+    enabled: true
+    role: source
+    country: FI
+    site: Nettiauto
+    actor: memo23~nettiauto-scraper
+    schedule: daily
+    verified: false                # sama autor mis Blocket; väljanimed tuletatud
+    usd_per_1000: 1.10
+    input:
+      startUrls:
+        - url: "https://www.nettiauto.com/vaihtoautot?pfrom={price_min}&pto={price_max}&yfrom={year_min}&mileage_to={mileage_max}"
+      onlyNew: true
+      monitorId: autoscraper-nettiauto
+      maxItems: 20000
+
+  auto24:
+    enabled: true
+    role: home
+    country: EE
+    site: auto24.ee
+    actor: studio-amba~auto24-ee-scraper
+    schedule: weekly
+    verified: true
+    usd_per_1000: 2.00
+    # Aktor vajab marki (ilma margita otsib ainult Volkswageni), seega käivitame iga margi kohta eraldi.
+    per_make:
+      - Audi
+      - BMW
+      - Citroen
+      - Dacia
+      - Ford
+      - Honda
+      - Hyundai
+      - Kia
+      - Land Rover
+      - Lexus
+      - Mazda
+      - Mercedes-Benz
+      - Mitsubishi
+      - Nissan
+      - Opel
+      - Peugeot
+      - Porsche
+      - Renault
+      - Seat
+      - Skoda
+      - Subaru
+      - Tesla
+      - Toyota
+      - Volkswagen
+      - Volvo
+    input:
+      vehicleCategory: passenger-and-suv
+      make: "{make}"
+      yearFrom: "{year_min}"
+      priceFrom: "{price_min}"
+      priceTo: "{price_max}"
+      maxResults: 5000
+      fetchDetails: false
+      proxyConfiguration:
+        useApifyProxy: true
+        apifyProxyGroups: [RESIDENTIAL]   # NB! residential proxy maksab Apifys eraldi (~8 $/GB)
+        apifyProxyCountry: EE

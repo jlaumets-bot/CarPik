@@ -1,0 +1,96 @@
+# Igaöine ostunimekiri: Apify -> andmebaas -> site/ -> GitHub Pages.
+# Vajab ainult üht secretit: APIFY_TOKEN (Settings -> Secrets and variables -> Actions).
+name: daily-buy-list
+
+on:
+  schedule:
+    - cron: "15 2 * * *"        # 02:15 UTC = 04:15 Tallinna talveajal. auto24 täisvärskendus esmaspäeviti.
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Käivita ka iganädalased allikad (auto24)"
+        type: boolean
+        default: false
+      only:
+        description: "Ainult üks allikas (nt blocket). Tühi = kõik"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: daily-buy-list
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Kontrolli APIFY_TOKEN olemasolu
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: |
+          if [ -z "$APIFY_TOKEN" ]; then
+            echo "::error::APIFY_TOKEN secret puudub. Lisa see: Settings -> Secrets and variables -> Actions -> New repository secret"
+            exit 1
+          fi
+
+      - name: Taasta andmebaas eelmisest ööst
+        uses: actions/cache/restore@v4
+        with:
+          path: data/autoscraper.db
+          key: autoscraper-db-${{ github.run_id }}
+          restore-keys: autoscraper-db-
+
+      - name: Kogu kuulutused ja koosta ostunimekiri
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          FORCE: ${{ inputs.force }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          ARGS=()
+          if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
+          if [ -n "$ONLY" ]; then ARGS+=(--only "$ONLY"); fi
+          python -m autoscraper run "${ARGS[@]}"
+
+      - name: Salvesta andmebaas järgmiseks ööks
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: data/autoscraper.db
+          key: autoscraper-db-${{ github.run_id }}
+
+      - name: Andmebaasi varukoopia (14 päeva)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: autoscraper-db
+          path: data/autoscraper.db
+          retention-days: 14
+          if-no-files-found: ignore
+
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
