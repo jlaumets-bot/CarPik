@@ -120,7 +120,7 @@ $("date").textContent = D.date_label || "";
 $("s2k").textContent = D.kicker || "Tänane leid";
 $("title").textContent = `${D.title} ${D.year}`;
 $("cc").textContent = D.country;
-if (D.photo) { $("photo").style.backgroundImage = `url("${D.photo}")`; $("credit").textContent = "Illustreeriv foto"; }
+if (D.photo) { $("photo").style.backgroundImage = `url("${D.photo}")`; $("credit").textContent = D.photo_credit ? "Illustreeriv foto" : ""; }
 else { $("photo").classList.add("nophoto"); $("photo").textContent = D.title.split(" ")[0]; }
 $("chips").innerHTML = [D.km ? sp(D.km) + " km" : "", D.fuel, `${D.route_km} km Tallinnani`]
   .filter(Boolean).map(x => `<span class="chip">${x}</span>`).join("");

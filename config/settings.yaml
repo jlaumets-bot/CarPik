@@ -88,3 +88,4 @@ tiktok:
   hold_back_top_n: 0       # mitu parimat autot jäetakse videotest välja (klientide eelis). Praegu 0: näitame parimaid.
   min_profit_eur: 800
   fps: 30
+  listing_photos: true     # videos päris kuulutuse foto (müüja oma, ainult videos). false = illustreeriv foto site/img-st

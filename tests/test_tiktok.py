@@ -36,3 +36,17 @@ def test_short_model_and_accident_filter():
     assert tiktok.short_model("Kodiaq 2.0 TD 110 kW") == "Kodiaq"
     bad = card(9, 9000, "BMW"); bad["accident"] = True
     assert [c["id"] for c in tiktok.pick([bad, card(2, 3000)], 1, 0, 800)] == [2]
+
+
+def test_fetch_photo_rejects_non_image(tmp_path, monkeypatch):
+    import io
+    import urllib.request
+    from autoscraper import tiktok
+
+    class R(io.BytesIO):
+        def __enter__(self): return self
+        def __exit__(self, *a): pass
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: R(b"<html>" * 2000))
+    assert tiktok.fetch_photo("https://x/y.jpg", tmp_path / "f.jpg") is False
+    monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: R(b"\xff\xd8\xff" + b"0" * 6000))
+    assert tiktok.fetch_photo("https://x/y.jpg", tmp_path / "f.jpg") is True

@@ -257,7 +257,7 @@ def main(argv=None):
         t = settings.get("tiktok", {})
         tiktok.run(ROOT, a.today, a.count or t.get("count", 1), t.get("hold_back_top_n", 0),
                    t.get("min_profit_eur", 800), t.get("fps", 30), a.dry,
-                   a.ids.split(",") if a.ids else None, a.report)
+                   a.ids.split(",") if a.ids else None, a.report, t.get("listing_photos", True))
         return
     db = DB(a.db)
     try:

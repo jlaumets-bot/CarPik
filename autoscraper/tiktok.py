@@ -10,7 +10,8 @@ Klientide eelis jääb alles:
 - parimad `skip_top` autot (kasumi järgi) jäetakse videotest välja;
 - müüja nime, linna ega kuulutuse linki ei näidata;
 - hinnad ümardatakse.
-Kõik videod kannavad silti "NÄIDE": kasum on hinnang, mitte tehtud tehing.
+Kasum on hinnang, mitte tehtud tehing (video ja tekst ütlevad seda).
+Foto: kuulutuse oma (tiktok.listing_photos), muidu illustreeriv foto site/img-st.
 """
 from __future__ import annotations
 
@@ -186,7 +187,8 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
     if not ffmpeg:
         raise RuntimeError("ffmpeg puudub (apt install ffmpeg)")
     data = asdict(clip)
-    data["photo"] = (site_dir / "img" / clip.photo).resolve().as_uri() if clip.photo else None
+    photo = Path(clip.photo) if clip.photo and Path(clip.photo).is_absolute() else site_dir / "img" / (clip.photo or "")
+    data["photo"] = photo.resolve().as_uri() if clip.photo else None
     html = TEMPLATE.read_text(encoding="utf-8").replace("/*__DATA__*/null", json.dumps(data, ensure_ascii=False))
     tmp_html = out_mp4.with_suffix(".html")
     tmp_html.write_text(html, encoding="utf-8")
@@ -217,8 +219,24 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
         raise RuntimeError(f"ffmpeg lõpetas veaga {proc.returncode}")
 
 
+def fetch_photo(url: str, dest: Path) -> bool:
+    """Laeb kuulutuse foto alla (ainult videosse, repos seda ei hoita)."""
+    import urllib.request
+    try:
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            body = r.read()
+        if len(body) < 5000 or not body.startswith((b"\xff\xd8\xff", b"\x89PNG", b"RIFF")):
+            return False
+        dest.write_bytes(body)
+        return True
+    except Exception as e:   # foto puudumine ei peata videot
+        log.warning("TikTok: kuulutuse fotot ei saanud (%s)", e)
+        return False
+
+
 def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps: int, dry: bool = False,
-        ids: list[str] | None = None, report_path: Path | None = None) -> list[Path]:
+        ids: list[str] | None = None, report_path: Path | None = None, listing_photos: bool = True) -> list[Path]:
     report = json.loads((report_path or root / "site" / "report.json").read_text(encoding="utf-8"))
     if ids:   # käsitsi valitud kuulutused
         by_id = {c["id"]: c for c in report["cars"]}
@@ -241,6 +259,10 @@ def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps
         clip.scanned, clip.countries, clip.on_list = stats.get("listingsChecked", 0), countries, len(report["cars"])
         clip.date_label = f"{today.day}.{today.month}.{today.year}"
         base = out_dir / f"{n}-{slug(clip.title)}-{clip.year}"
+        if listing_photos and card.get("img") and not dry:
+            foto = base.with_name(base.name + "-foto.jpg")
+            if fetch_photo(card["img"], foto):
+                clip.photo, clip.photo_credit = str(foto.resolve()), None
         base.with_suffix(".txt").write_text(caption(clip), encoding="utf-8")
         base.with_suffix(".json").write_text(json.dumps(asdict(clip), ensure_ascii=False, indent=1), encoding="utf-8")
         if not dry:

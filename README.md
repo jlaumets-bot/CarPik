@@ -114,6 +114,7 @@ marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, 
 - Käsitsi valik: `python -m autoscraper tiktok --ids <id1>,<id2> [--report tee/report.json]`.
 - `settings.yaml` → `tiktok.hold_back_top_n`: mitu parimat autot videotest välja jätta, et maksvatel
   klientidel jääks eelis. Praegu 0 (kliente veel pole).
-- Fotod on illustreerivad (Wikimedia Commons, autorid postituse tekstis). Kuulutuse fotosid ei kasutata,
-  sest need kuuluvad müüjale. Kui mudelil fotot pole, näidatakse marki suure tekstina.
+- Foto: vaikimisi päris kuulutuse foto (`tiktok.listing_photos: true`). See laaditakse öise jooksu ajal alla
+  ainult videosse, repos seda ei hoita. Foto kuulub müüjale: enne reklaamina kasutamist kaalu õigusi.
+  Kui fotot ei saa või seade on `false`, tuleb illustreeriv Wikimedia foto või marginimi suure tekstina.
 - Kohalikult: `pip install playwright && python -m playwright install chromium`, vaja ka `ffmpeg`.
