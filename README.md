@@ -99,3 +99,22 @@ Armatuurlaud on `site/index.html` (Carpiki prototüüp, mis loeb `site/report.js
 - **Mudelite kokkusobitamine** kasutab mudeli esimest sõna (BMW ja Mercedese seeriad ühtlustatud). Mõni paar läheb valesti (nt "Grand C-Max" ja "C-Max"). Vaata esimesi nimekirju kriitiliselt.
 - **Müügiaeg** ("Müügiaeg umbes N p") tuleb auto24 kuulutuste eemaldamise ajast. Esimestel nädalatel pole andmeid ja näidatakse seadetes olevat laoaega (30 p).
 - Andmebaas elab GitHub Actions cache'is (kustub 7 päeva kasutamatuse järel). Kui see kaob, ehitab esmaspäevane auto24 värskendus koduturu uuesti üles; ajalugu (hinnalangused, müügiajad) läheb kaotsi. Varukoopia on Actions artefaktina 14 päeva.
+
+## TikToki igapäevane video
+
+`python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) 1 auto ja teeb sellest
+29-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
+Video stseenid: Carpiku sõnum ("Iga hommik: autod Euroopast, mis toovad Eestis kasumit"), tänane auto ja
+marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks),
+3. müügihind auto24 võrdluste põhjal, 4. puhaskasum, kutse (alates 99 € kuus, link profiilis).
+
+- Igaöine töövoog teeb video automaatselt ja paneb selle GitHub Actionsi artefaktiks (`tiktok-…`, 7 päeva).
+- **Postitamine on käsitsi.** Vaata video üle, siis postita. Kood ise midagi ei postita.
+- Kasumi juures on märge "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal". Avariilisi autosid videosse ei valita.
+- Käsitsi valik: `python -m autoscraper tiktok --ids <id1>,<id2> [--report tee/report.json]`.
+- `settings.yaml` → `tiktok.hold_back_top_n`: mitu parimat autot videotest välja jätta, et maksvatel
+  klientidel jääks eelis. Praegu 0 (kliente veel pole).
+- Foto: vaikimisi päris kuulutuse foto (`tiktok.listing_photos: true`). See laaditakse öise jooksu ajal alla
+  ainult videosse, repos seda ei hoita. Foto kuulub müüjale: enne reklaamina kasutamist kaalu õigusi.
+  Kui fotot ei saa või seade on `false`, tuleb illustreeriv Wikimedia foto või marginimi suure tekstina.
+- Kohalikult: `pip install playwright && python -m playwright install chromium`, vaja ka `ffmpeg`.

@@ -92,6 +92,24 @@ jobs:
           retention-days: 14
           if-no-files-found: ignore
 
+      - name: TikToki video(d) tänasest nimekirjast
+        if: success()
+        continue-on-error: true      # video viga ei tohi ostunimekirja avaldamist peatada
+        run: |
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          python -m autoscraper tiktok
+
+      - name: TikToki failid allalaadimiseks (7 päeva). Postita käsitsi pärast ülevaatust.
+        if: success()
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-${{ github.run_id }}
+          path: tiktok/
+          retention-days: 7
+          if-no-files-found: ignore
+
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
