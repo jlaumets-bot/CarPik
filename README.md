@@ -103,13 +103,15 @@ Armatuurlaud on `site/index.html` (Carpiki prototüüp, mis loeb `site/report.js
 ## TikToki igapäevane video
 
 `python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) 1 auto ja teeb sellest
-27-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
-Video näitab: kust auto tuleb, mitu kuulutust Carpik läbi vaatas, ostuhinna, kõik kulud (transport,
-registreerimistasu, ettevalmistus, käibemaks), Eesti turuhinna auto24 võrdluste põhjal ja kasumi.
+29-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
+Video stseenid: Carpiku sõnum ("Iga hommik: autod Euroopast, mis toovad Eestis kasumit"), tänane auto ja
+marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks),
+3. müügihind auto24 võrdluste põhjal, 4. puhaskasum, kutse (alates 99 € kuus, link profiilis).
 
 - Igaöine töövoog teeb video automaatselt ja paneb selle GitHub Actionsi artefaktiks (`tiktok-…`, 7 päeva).
 - **Postitamine on käsitsi.** Vaata video üle, siis postita. Kood ise midagi ei postita.
-- Iga video kannab silti "NÄIDE": kasum on hinnang, mitte tehtud tehing.
+- Kasumi juures on märge "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal". Avariilisi autosid videosse ei valita.
+- Käsitsi valik: `python -m autoscraper tiktok --ids <id1>,<id2> [--report tee/report.json]`.
 - `settings.yaml` → `tiktok.hold_back_top_n`: mitu parimat autot videotest välja jätta, et maksvatel
   klientidel jääks eelis. Praegu 0 (kliente veel pole).
 - Fotod on illustreerivad (Wikimedia Commons, autorid postituse tekstis). Kuulutuse fotosid ei kasutata,

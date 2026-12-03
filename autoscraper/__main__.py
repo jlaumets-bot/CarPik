@@ -241,6 +241,8 @@ def main(argv=None):
     ap.add_argument("--ignore-budget", action="store_true", help="ühekordne erand kuueelarvest (käivituse kulupiirid jäävad)")
     ap.add_argument("--count", type=int, help="tiktok: mitu videot (vaikimisi settings.yaml)")
     ap.add_argument("--dry", action="store_true", help="tiktok: ainult tekstid, ilma videota")
+    ap.add_argument("--ids", help="tiktok: komaga eraldatud kuulutuste id-d (käsitsi valik)")
+    ap.add_argument("--report", type=Path, help="tiktok: report.json muu asukoht")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -254,7 +256,8 @@ def main(argv=None):
         from . import tiktok
         t = settings.get("tiktok", {})
         tiktok.run(ROOT, a.today, a.count or t.get("count", 1), t.get("hold_back_top_n", 0),
-                   t.get("min_profit_eur", 800), t.get("fps", 30), a.dry)
+                   t.get("min_profit_eur", 800), t.get("fps", 30), a.dry,
+                   a.ids.split(",") if a.ids else None, a.report)
         return
     db = DB(a.db)
     try:

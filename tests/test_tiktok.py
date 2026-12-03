@@ -28,4 +28,11 @@ def test_clip_numbers_add_up():
 
 def test_caption_marks_example():
     text = tiktok.caption(tiktok.to_clip(card(1, 1735)))
-    assert "NÄIDE" in text and "Link profiilis" in text
+    assert "Hinnang" in text and "Link profiilis" in text
+
+
+def test_short_model_and_accident_filter():
+    assert tiktok.short_model("X5 xDrive 30 d M Pano Memory AHK") == "X5 xDrive"
+    assert tiktok.short_model("Kodiaq 2.0 TD 110 kW") == "Kodiaq"
+    bad = card(9, 9000, "BMW"); bad["accident"] = True
+    assert [c["id"] for c in tiktok.pick([bad, card(2, 3000)], 1, 0, 800)] == [2]

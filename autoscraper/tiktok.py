@@ -28,15 +28,17 @@ log = logging.getLogger("autoscraper.tiktok")
 
 TEMPLATE = Path(__file__).with_name("tiktok_template.html")
 W, H = 1080, 1920
-DURATION = 27.6   # sekundit; peab klappima malli ajajoonega
+DURATION = 29.0   # sekundit; peab klappima malli ajajoonega
 
 # Riik -> (nimi, "kust" vorm)
-COUNTRY = {
-    "SE": ("Rootsi", "Rootsist"), "DE": ("Saksamaa", "Saksamaalt"), "DK": ("Taani", "Taanist"),
-    "FI": ("Soome", "Soomest"), "NL": ("Holland", "Hollandist"), "BE": ("Belgia", "Belgiast"),
-    "PL": ("Poola", "Poolast"), "AT": ("Austria", "Austriast"), "FR": ("Prantsusmaa", "Prantsusmaalt"),
-    "IT": ("Itaalia", "Itaaliast"), "ES": ("Hispaania", "Hispaaniast"), "LU": ("Luksemburg", "Luksemburgist"),
-    "LT": ("Leedu", "Leedust"), "LV": ("Läti", "Lätist"), "CZ": ("Tšehhi", "Tšehhist"),
+COUNTRY = {   # kood -> (nimi, "kust", "kus")
+    "SE": ("Rootsi", "Rootsist", "Rootsis"), "DE": ("Saksamaa", "Saksamaalt", "Saksamaal"),
+    "DK": ("Taani", "Taanist", "Taanis"), "FI": ("Soome", "Soomest", "Soomes"),
+    "NL": ("Holland", "Hollandist", "Hollandis"), "BE": ("Belgia", "Belgiast", "Belgias"),
+    "PL": ("Poola", "Poolast", "Poolas"), "AT": ("Austria", "Austriast", "Austrias"),
+    "FR": ("Prantsusmaa", "Prantsusmaalt", "Prantsusmaal"), "IT": ("Itaalia", "Itaaliast", "Itaalias"),
+    "ES": ("Hispaania", "Hispaaniast", "Hispaanias"), "LU": ("Luksemburg", "Luksemburgist", "Luksemburgis"),
+    "LT": ("Leedu", "Leedust", "Leedus"), "LV": ("Läti", "Lätist", "Lätis"), "CZ": ("Tšehhi", "Tšehhist", "Tšehhis"),
 }
 FUEL = {"Petrol": "bensiin", "Diesel": "diisel", "Hybrid": "hübriid", "Plug-in": "pistikhübriid",
         "Electric": "elekter", "LPG": "gaas", "CNG": "gaas", "Other": ""}
@@ -67,12 +69,14 @@ class Clip:
     country: str
     country_name: str
     country_from: str
+    country_in: str
     route_km: int
     vat_mode: str            # "net" = KM tagasi, "margin" = kasuminormi erikord
     buy: int
     transport: int
     reg: int
-    other: int
+    tax: int                 # automaks laoseisu ajal
+    other: int               # ettevalmistus + riskireserv
     vat: int
     sale: int
     comps: int
@@ -85,31 +89,44 @@ class Clip:
     scanned: int = 0          # mitu kuulutust Carpik viimase 7 päeva jooksul läbi vaatas
     countries: list = None    # allikariigid
     on_list: int = 0          # mitu autot tänases nimekirjas
+    date_label: str = ""      # nt "3.12.2026" (näitab, et auto on tänasest nimekirjast)
+    kicker: str = "Tänane leid"
 
     @property
     def costs_total(self) -> int:
-        return self.buy + self.transport + self.reg + self.other + self.vat
+        return self.buy + self.transport + self.reg + self.tax + self.other + self.vat
+
+
+def short_model(model: str) -> str:
+    """'X5 xDrive 30 d M Pano Memory AHK' -> 'X5 xDrive'; 'Kodiaq 2.0 TDI' -> 'Kodiaq'."""
+    out = []
+    for w in model.replace("|", " ").split():
+        if out and (not re.fullmatch(r"[A-Za-zÄÖÜäöüß0-9-]+", w) or len(out) == 2):
+            break
+        out.append(w)
+    return " ".join(out) or model.split()[0]
 
 
 def to_clip(card: dict) -> Clip:
     c = card["src"]["c"]
-    name, frm = COUNTRY.get(c, (c, c))
+    name, frm, inn = COUNTRY.get(c, (c, c, c))
     net = bool(card.get("vat"))
     buy = r(card["buy"] if net else card["buyGross"], 100)
     tr, reg = r(card["transport"], 10), r(card["reg"], 10)
-    other = r(card["prep"] + card["risk"] + card["tax"], 10)
+    tax = r(card["tax"], 1)
+    other = r(card["prep"] + card["risk"] + card["tax"], 10) - tax   # nii et kasum jääb ümmarguseks
     vat = r(card["vatCost"], 10)
     sale = r(card["sale"], 100)
-    profit = sale - (buy + tr + reg + other + vat)
+    profit = sale - (buy + tr + reg + tax + other + vat)
     key = (card["make"].lower().split()[0], card["model"].lower().split()[0])
     photo, credit = PHOTOS.get(key, (None, None))
     return Clip(
-        title=f'{card["make"]} {card["model"]}'.strip(), year=card["year"], km=r(card.get("km") or 0, 1000),
-        fuel=FUEL.get(card.get("fuel"), ""), country=c, country_name=name, country_from=frm,
+        title=f'{card["make"]} {short_model(card["model"])}'.strip(), year=card["year"], km=r(card.get("km") or 0, 1000),
+        fuel=FUEL.get(card.get("fuel"), ""), country=c, country_name=name, country_from=frm, country_in=inn,
         route_km=card["src"].get("km") or 0, vat_mode="net" if net else "margin",
-        buy=buy, transport=tr, reg=reg, other=other, vat=vat, sale=sale,
+        buy=buy, transport=tr, reg=reg, tax=tax, other=other, vat=vat, sale=sale,
         comps=card.get("comps") or 0, comp_prices=[r(p, 100) for p in (card.get("compPrices") or [])][:12],
-        profit=profit, margin_pct=round(profit / max(buy + tr + reg + other, 1) * 100, 1),
+        profit=profit, margin_pct=round(profit / max(buy + tr + reg + tax + other, 1) * 100, 1),
         photo=photo, photo_credit=credit, estimated_tax=bool(card.get("estimated")),
     )
 
@@ -117,6 +134,7 @@ def to_clip(card: dict) -> Clip:
 def pick(cards: list[dict], count: int, skip_top: int, min_profit: int) -> list[dict]:
     """Jätab parimad `skip_top` maksvatele klientidele, eelistab kindlamaid hinnanguid ja eri marke."""
     ranked = sorted(cards, key=lambda c: c["profit"], reverse=True)[skip_top:]
+    ranked = [c for c in ranked if c.get("accident") is not True]   # avariiline auto ei sobi reklaami
     ok = [c for c in ranked if c["profit"] >= min_profit and c.get("conf") in ("medium", "high")]
     out, makes = [], set()
     for c in ok + [c for c in ranked if c not in ok and c["profit"] >= min_profit]:
@@ -135,15 +153,15 @@ def eur(x: int) -> str:
 
 def caption(clip: Clip) -> str:
     lines = [
-        f"{clip.title} {clip.year} {clip.country_from}. Kas toomine tasub ära? 🚗",
+        f"{clip.title} {clip.year} {clip.country_from}: puhaskasum Eestis ~{eur(clip.profit)} 🚗",
         "",
-        f"Ostuhind {clip.country_name}s: {eur(clip.buy)}" + (" (ilma KM-ta)" if clip.vat_mode == "net" else ""),
-        f"Kulud kokku koos käibemaksuga: {eur(clip.costs_total)}",
-        f"Sarnased autod Eestis: ~{eur(clip.sale)} ({clip.comps} kuulutust)",
-        f"Hinnanguline kasum: {eur(clip.profit)}",
+        f"Ostuhind {clip.country_in}: {eur(clip.buy)}" + (" (ilma KM-ta)" if clip.vat_mode == "net" else ""),
+        f"Kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks): {eur(clip.costs_total - clip.buy)}",
+        f"Müügihind Eestis: ~{eur(clip.sale)} (auto24, {clip.comps} sarnast autot)",
+        f"Puhaskasum: ~{eur(clip.profit)}",
         "",
-        "NÄIDE: arvutus põhineb kuulutuse hinnal ja meie eeldustel, mitte tehtud tehingul.",
-        "Carpik saadab sellise ostunimekirja igal hommikul kell 7:00. Link profiilis.",
+        "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal. Vaata auto enne ostu üle.",
+        "Carpik: iga hommik kell 7:00 autod Euroopast, mis toovad Eestis kasumit. Alates 99 € kuus. Link profiilis.",
         "",
         "#autod #autoäri #autoimport #kasutatudautod #eesti #carpik",
     ]
@@ -191,7 +209,7 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
         finally:
             proc.stdin.close()
             proc.wait()
-        page.evaluate("render(22.6)")   # kasumi stseen
+        page.evaluate("render(23.2)")   # kasumi stseen
         page.screenshot(path=str(cover_png), type="png")
         b.close()
     tmp_html.unlink(missing_ok=True)
@@ -199,9 +217,14 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
         raise RuntimeError(f"ffmpeg lõpetas veaga {proc.returncode}")
 
 
-def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps: int, dry: bool = False) -> list[Path]:
-    report = json.loads((root / "site" / "report.json").read_text(encoding="utf-8"))
-    chosen = pick(report["cars"], count, skip_top, min_profit)
+def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps: int, dry: bool = False,
+        ids: list[str] | None = None, report_path: Path | None = None) -> list[Path]:
+    report = json.loads((report_path or root / "site" / "report.json").read_text(encoding="utf-8"))
+    if ids:   # käsitsi valitud kuulutused
+        by_id = {c["id"]: c for c in report["cars"]}
+        chosen = [by_id[i] for i in ids if i in by_id]
+    else:
+        chosen = pick(report["cars"], count, skip_top, min_profit)
     if not chosen:
         log.warning("TikTok: sobivat autot pole (nimekirjas %d autot, %d parimat jäetakse välja)",
                     len(report["cars"]), skip_top)
@@ -216,6 +239,7 @@ def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps
     for n, card in enumerate(chosen, 1):
         clip = to_clip(card)
         clip.scanned, clip.countries, clip.on_list = stats.get("listingsChecked", 0), countries, len(report["cars"])
+        clip.date_label = f"{today.day}.{today.month}.{today.year}"
         base = out_dir / f"{n}-{slug(clip.title)}-{clip.year}"
         base.with_suffix(".txt").write_text(caption(clip), encoding="utf-8")
         base.with_suffix(".json").write_text(json.dumps(asdict(clip), ensure_ascii=False, indent=1), encoding="utf-8")
