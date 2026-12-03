@@ -8,10 +8,14 @@ from __future__ import annotations
 import logging
 import os
 import time
+from pathlib import Path
 
 import requests
 
 API = "https://api.apify.com/v2"
+# Siia kirjutame käimasolevad Apify käivitused. Kui GitHubi töö katkestatakse, peatab workflow need.
+ACTIVE_RUNS = Path(os.environ.get("APIFY_ACTIVE_RUNS", "data/active_runs.txt"))
+RUN_TIMEOUT_S = 2 * 3600
 log = logging.getLogger(__name__)
 
 
@@ -42,9 +46,11 @@ class Apify:
     def start(self, actor: str, run_input: dict, memory_mb: int | None = None,
               max_usd: float | None = None) -> dict:
         params = {"memory": memory_mb} if memory_mb else {}
-        if max_usd:
-            # Apify peatab tasulise (pay-per-event) aktori, kui selle käivituse kulu jõuab selle piirini.
-            params["maxTotalChargeUsd"] = max_usd
+        if not max_usd:
+            raise ApifyError(f"{actor}: max_usd_per_run puudub. Ilma kulupiirita käivitust ei tehta.")
+        # Apify peatab tasulise (pay-per-event) aktori, kui selle käivituse kulu jõuab selle piirini.
+        params["maxTotalChargeUsd"] = max_usd
+        params["timeout"] = RUN_TIMEOUT_S
         return self._req("POST", f"/acts/{actor}/runs", json=run_input, params=params).json()["data"]
 
     def wait(self, run_id: str) -> dict:
@@ -68,10 +74,31 @@ class Apify:
                 return
             offset += page
 
+    def abort(self, run_id: str) -> str:
+        return self._req("POST", f"/actor-runs/{run_id}/abort").json()["data"]["status"]
+
     def run(self, actor: str, run_input: dict, max_usd: float | None = None) -> tuple[dict, list[dict]]:
+        for k in ("maxResults", "maxItems"):
+            if run_input.get(k) == 0:
+                raise ApifyError(f"{actor}: {k}=0 tähendab piiramatut. Pane kindel arv.")
         run = self.start(actor, run_input, max_usd=max_usd)
-        log.info("Käivitasin %s (run %s)", actor, run["id"])
-        run = self.wait(run["id"])
+        rid = run["id"]
+        log.info("Käivitasin %s (run %s, kulupiir %s $)", actor, rid, max_usd)
+        ACTIVE_RUNS.parent.mkdir(parents=True, exist_ok=True)
+        with ACTIVE_RUNS.open("a") as f:
+            f.write(rid + "\n")
+        try:
+            run = self.wait(rid)
+        except BaseException:
+            # katkestus (Ctrl+C, GitHubi cancel) või viga: ära jäta Apify käivitust jooksma
+            try:
+                log.warning("Peatan Apify käivituse %s: %s", rid, self.abort(rid))
+            except Exception:  # noqa: BLE001
+                pass
+            raise
+        finally:
+            left = [x for x in ACTIVE_RUNS.read_text().split() if x != rid] if ACTIVE_RUNS.exists() else []
+            ACTIVE_RUNS.write_text("".join(x + "\n" for x in left))
         if run["status"] != "SUCCEEDED":
             raise ApifyError(f"{actor} lõppes olekuga {run['status']}")
         items = list(self.items(run["defaultDatasetId"]))

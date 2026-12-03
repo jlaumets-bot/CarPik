@@ -64,6 +64,12 @@ jobs:
           if [ -n "$ONLY" ]; then ARGS+=(--only "$ONLY"); fi
           python -m autoscraper run "${ARGS[@]}"
 
+      - name: Katkestamisel või veal peata Apify käivitused
+        if: cancelled() || failure()
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python -m autoscraper abort
+
       - name: Salvesta andmebaas järgmiseks ööks
         if: always()
         uses: actions/cache/save@v4

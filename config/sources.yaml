@@ -4,7 +4,8 @@
 # schedule:  daily = iga öö; weekly = esmaspäeviti (ja alati, kui andmebaasis pole selle allika andmeid)
 # role:      source = välismaa ostukoht; home = koduturg (auto24, millega võrdleme)
 # input:     aktorile saadetav sisend. Väärtused {price_min} jne asendatakse settings.yaml filtritega.
-# max_usd_per_run: kõva kulupiir ühe Apify käivituse kohta (USD). Apify peatab aktori, kui piir täis.
+# max_usd_per_run: KOHUSTUSLIK kõva kulupiir ühe Apify käivituse kohta (USD). Apify peatab aktori, kui piir täis.
+#                  Ilma selleta ja maxResults/maxItems = 0 korral kood keeldub käivitamast.
 # KASVATAMINE: lülita allikaid sisse (enabled: true), tõsta maxResults/maxItems ja max_usd_per_run,
 #              lisa marke auto24 per_make nimekirja ja settings.yaml filters.makes alla.
 #
@@ -49,13 +50,14 @@ sources:
     schedule: daily
     verified: false                # sama autor mis mobile.de; "countries" on dokumenteeritud, muud väljad tuletatud
     usd_per_1000: 0.49
+    max_usd_per_run: 1.5
     input:
       countries: [AT, BE, NL, LU, FR, IT]   # DE jätame välja, see tuleb mobile.de-st
       priceMin: "{price_min}"
       priceMax: "{price_max}"
       yearMin: "{year_min}"
       mileageMax: "{mileage_max}"
-      maxResults: 0
+      maxResults: 3000
       incrementalMode: true
       stateKey: autoscraper-as24
 
@@ -88,11 +90,12 @@ sources:
     schedule: daily
     verified: false                # incremental, priceFrom/priceTo dokumenteeritud; ülejäänud tuletatud
     usd_per_1000: 2.00
+    max_usd_per_run: 3.0
     currency: DKK
     input:
       priceFrom: "{price_min_dkk}"
       priceTo: "{price_max_dkk}"
-      maxResults: 0
+      maxResults: 1500
       includeDetailPages: false
       incrementalMode: true
       stateKey: autoscraper-bilbasen
@@ -106,12 +109,13 @@ sources:
     schedule: daily
     verified: false                # sama autor mis Blocket; väljanimed tuletatud
     usd_per_1000: 1.10
+    max_usd_per_run: 1.5
     input:
       startUrls:
         - url: "https://www.nettiauto.com/vaihtoautot?pfrom={price_min}&pto={price_max}&yfrom={year_min}&mileage_to={mileage_max}"
       onlyNew: true
       monitorId: autoscraper-nettiauto
-      maxItems: 20000
+      maxItems: 1500
 
   auto24:
     enabled: true

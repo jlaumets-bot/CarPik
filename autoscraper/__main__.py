@@ -145,7 +145,7 @@ def probe(sources: dict, settings: dict, rates: dict, only: str | None):
         inp.pop("incrementalMode", None)   # ära riku igaöist olekut
         inp.pop("onlyNew", None)
         try:
-            _, items = api.run(src["actor"], inp)
+            _, items = api.run(src["actor"], inp, max_usd=0.5)
         except Exception as e:  # noqa: BLE001
             print(f"\n=== {name}: VIGA {e}")
             continue
@@ -158,9 +158,24 @@ def probe(sources: dict, settings: dict, rates: dict, only: str | None):
                   "EI ÕNNESTUNUD (puudub mark/mudel/hind/aasta) -> täienda normalize.py")
 
 
+def abort_active():
+    """Peatab kõik Apify käivitused failist data/active_runs.txt (workflow kutsub katkestamisel)."""
+    from .apify import ACTIVE_RUNS, Apify
+    if not ACTIVE_RUNS.exists():
+        print("Käimasolevaid Apify käivitusi pole.")
+        return
+    api = Apify()
+    for rid in ACTIVE_RUNS.read_text().split():
+        try:
+            print(rid, api.abort(rid))
+        except Exception as e:  # noqa: BLE001
+            print(rid, "ei õnnestunud:", e)
+    ACTIVE_RUNS.unlink()
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="autoscraper")
-    ap.add_argument("cmd", choices=["run", "report", "probe"])
+    ap.add_argument("cmd", choices=["run", "report", "probe", "abort"])
     ap.add_argument("--only", help="ainult see allikas (nimi sources.yaml-ist)")
     ap.add_argument("--fixtures", type=Path, help="loe kirjed failidest Apify asemel")
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "autoscraper.db")
@@ -171,6 +186,8 @@ def main(argv=None):
 
     settings, sources = config.load_settings(), config.load_sources()
     rates = settings["fx_fallback"] if a.fixtures else fx.rates_to_eur(settings["fx_fallback"])
+    if a.cmd == "abort":
+        return abort_active()
     if a.cmd == "probe":
         return probe(sources, settings, rates, a.only)
     db = DB(a.db)
