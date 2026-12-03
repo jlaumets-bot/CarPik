@@ -1,0 +1,22 @@
+# Peatab ühe Apify käivituse (kui midagi läheb liiga kalliks). Actions -> abort-apify-run -> Run workflow -> run_id.
+name: abort-apify-run
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Apify run ID (nt l7S1QKa1XPds5XYgW)"
+        required: true
+        type: string
+permissions:
+  contents: read
+jobs:
+  abort:
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          case "$RUN_ID" in *[!A-Za-z0-9]*|"") echo "::error::vigane run_id"; exit 1;; esac
+          curl -sS -X POST -H "Authorization: Bearer $APIFY_TOKEN" "https://api.apify.com/v2/actor-runs/$RUN_ID/abort" \
+            | python3 -c "import json,sys; d=json.load(sys.stdin); r=d.get('data') or {}; print('Olek:', r.get('status'), '| kulu USD:', r.get('usageTotalUsd'), '| viga:', d.get('error'))"
