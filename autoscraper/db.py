@@ -128,6 +128,11 @@ class DB:
     def listings_count(self, since: date) -> int:
         return self.c.execute("SELECT COUNT(*) FROM listings WHERE last_seen>=?", (since.isoformat(),)).fetchone()[0]
 
+    def month_usd(self, today: date) -> float:
+        row = self.c.execute("SELECT SUM(COALESCE(usd,0)) FROM runs WHERE run_on>=?",
+                             (today.replace(day=1).isoformat(),)).fetchone()
+        return float(row[0] or 0)
+
     def run_history(self, days: int = 7) -> list[dict]:
         rows = self.c.execute("SELECT run_on, SUM(items) n, SUM(COALESCE(usd,0)) usd FROM runs GROUP BY run_on "
                               "ORDER BY run_on DESC LIMIT ?", (days,)).fetchall()

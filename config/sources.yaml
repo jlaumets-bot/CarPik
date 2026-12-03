@@ -1,9 +1,15 @@
 # Apify aktorid iga allika jaoks.
 #
 # actor:     Apify aktori ID kujul "kasutaja~nimi"
-# schedule:  daily = iga öö; weekly = esmaspäeviti (ja alati, kui andmebaasis pole selle allika andmeid)
+# schedule:  daily = iga kord, kui workflow käib; weekly = esmaspäeviti; biweekly = paaris nädala esmaspäeval
+#            (ja alati, kui andmebaasis pole selle allika andmeid)
 # role:      source = välismaa ostukoht; home = koduturg (auto24, millega võrdleme)
 # input:     aktorile saadetav sisend. Väärtused {price_min} jne asendatakse settings.yaml filtritega.
+# max_usd_per_run: KOHUSTUSLIK kõva kulupiir ühe Apify käivituse kohta (USD). Apify peatab aktori, kui piir täis.
+#                  Ilma selleta ja maxResults/maxItems = 0 korral kood keeldub käivitamast.
+# KASVATAMINE: lülita allikaid sisse (enabled: true), tõsta maxResults/maxItems ja max_usd_per_run,
+#              lisa marke auto24 per_make nimekirja ja settings.yaml filters.makes alla.
+#
 # verified:  kas sisendi väljanimed on aktori dokumentatsioonist kontrollitud (true)
 #            või tuletatud sama autori teiste aktorite järgi (false). Kontrolli: python -m autoscraper probe
 #
@@ -20,14 +26,23 @@ sources:
     schedule: daily
     verified: true
     usd_per_1000: 0.59
+    max_usd_per_run: 0.7           # kõva piir ühe käivituse kohta (250 kuulutust × 0,59 $/1000 ≈ 0,15 $)
+    # SIHITUD MUDELID (03.12.2026): üks käivitus margi kohta, ainult Eestis hästi müüvad mudelid ja kütus.
+    # Peab klappima auto24 targets ja settings.yaml filters.targets nimekirjaga.
+    # fuelType ja mudelinimed kontrollitud probe'iga 03.12.2026 (5 kuulutust sihtmärgi kohta, ~0,5 senti).
+    targets:
+      - {make: Toyota, model: "RAV4,C-HR,Corolla", fuelType: [HYBRID], stateKey: autoscraper-mobilede-toyota}
+      - {make: Skoda, model: "Octavia,Superb,Kodiaq", fuelType: [DIESEL], stateKey: autoscraper-mobilede-skoda}
+      - {make: Volkswagen, model: "Passat,Tiguan", fuelType: [DIESEL], stateKey: autoscraper-mobilede-vw}
+      - {make: BMW, model: "520,X5", fuelType: [DIESEL], stateKey: autoscraper-mobilede-bmw}
     input:
       category: CAR
       priceMin: "{price_min}"
       priceMax: "{price_max}"
       yearMin: "{year_min}"
       mileageMax: "{mileage_max}"
-      maxResults: 0
-      moreResults: true
+      maxResults: 250               # margi kohta (4 marki = kuni 1000 kuulutust käivituse kohta)
+      moreResults: false
       includeDetails: true          # sama hind, annab CO2 ja massi
       descriptionMaxLength: 600
       incrementalMode: true
@@ -36,7 +51,7 @@ sources:
       excludeKeywords: {keywords: ["Unfall", "Motorschaden", "Getriebeschaden", "Bastler", "Export"]}
 
   autoscout24:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: multi                 # riik tuleb iga kuulutuse juurest
     site: AutoScout24
@@ -44,18 +59,19 @@ sources:
     schedule: daily
     verified: false                # sama autor mis mobile.de; "countries" on dokumenteeritud, muud väljad tuletatud
     usd_per_1000: 0.49
+    max_usd_per_run: 1.5
     input:
       countries: [AT, BE, NL, LU, FR, IT]   # DE jätame välja, see tuleb mobile.de-st
       priceMin: "{price_min}"
       priceMax: "{price_max}"
       yearMin: "{year_min}"
       mileageMax: "{mileage_max}"
-      maxResults: 0
+      maxResults: 3000
       incrementalMode: true
       stateKey: autoscraper-as24
 
   blocket:
-    enabled: true
+    enabled: false            # ALGUS: välja, et püsida 15 $/kuu sees
     role: source
     country: SE
     site: Blocket
@@ -63,6 +79,7 @@ sources:
     schedule: daily
     verified: true
     usd_per_1000: 0.80
+    max_usd_per_run: 1.5
     currency: SEK
     input:
       # Blocketi filtrid on URL-is. Hinnad SEK-ides, läbisõit miilides (1 mil = 10 km).
@@ -71,10 +88,10 @@ sources:
       detailLevel: basic
       onlyNew: true
       monitorId: autoscraper-blocket
-      maxItems: 20000
+      maxItems: 1500                # ALGUS. Hiljem 20000
 
   bilbasen:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: DK
     site: Bilbasen
@@ -82,17 +99,18 @@ sources:
     schedule: daily
     verified: false                # incremental, priceFrom/priceTo dokumenteeritud; ülejäänud tuletatud
     usd_per_1000: 2.00
+    max_usd_per_run: 3.0
     currency: DKK
     input:
       priceFrom: "{price_min_dkk}"
       priceTo: "{price_max_dkk}"
-      maxResults: 0
+      maxResults: 1500
       includeDetailPages: false
       incrementalMode: true
       stateKey: autoscraper-bilbasen
 
   nettiauto:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: FI
     site: Nettiauto
@@ -100,12 +118,13 @@ sources:
     schedule: daily
     verified: false                # sama autor mis Blocket; väljanimed tuletatud
     usd_per_1000: 1.10
+    max_usd_per_run: 1.5
     input:
       startUrls:
         - url: "https://www.nettiauto.com/vaihtoautot?pfrom={price_min}&pto={price_max}&yfrom={year_min}&mileage_to={mileage_max}"
       onlyNew: true
       monitorId: autoscraper-nettiauto
-      maxItems: 20000
+      maxItems: 1500
 
   auto24:
     enabled: true
@@ -113,43 +132,34 @@ sources:
     country: EE
     site: auto24.ee
     actor: studio-amba~auto24-ee-scraper
-    schedule: weekly
+    schedule: biweekly             # ALGUS: üle nädala (paaris nädala esmaspäev). Hiljem weekly
     verified: true
     usd_per_1000: 2.00
+    max_usd_per_run: 5.0           # aktori miinimum on 5 $; tegeliku kulu piirab maxResults (200 × 2 $/1000)
+    usd_per_run_extra: 0.25        # käivitustasu 0,02 $ + proxy varu (OLETUS)
     # Aktor vajab marki (ilma margita otsib ainult Volkswageni), seega käivitame iga margi kohta eraldi.
-    per_make:
-      - Audi
-      - BMW
-      - Citroen
-      - Dacia
-      - Ford
-      - Honda
-      - Hyundai
-      - Kia
-      - Land Rover
-      - Lexus
-      - Mazda
-      - Mercedes-Benz
-      - Mitsubishi
-      - Nissan
-      - Opel
-      - Peugeot
-      - Porsche
-      - Renault
-      - Seat
-      - Skoda
-      - Subaru
-      - Tesla
-      - Toyota
-      - Volkswagen
-      - Volvo
+    # ALGUS: 5 populaarset marki. Hiljem lisamiseks: Kia, Mercedes-Benz, Volvo,
+    # Citroen, Dacia, Ford, Honda, Hyundai, Land Rover, Lexus, Mazda, Mitsubishi, Nissan, Opel,
+    # Peugeot, Porsche, Renault, Seat, Subaru, Tesla
+    # SIHITUD MUDELID (03.12.2026): aktor võtab ühe mudeli korraga, seega 10 käivitust.
+    # Mudelinimed kontrollitud probe'iga 03.12.2026. BMW 5-seeriast ainult 520 (sama mis mobile.de pool).
+    targets:
+      - {make: Toyota, model: RAV4, fuelType: hybrid}
+      - {make: Toyota, model: C-HR, fuelType: hybrid}
+      - {make: Toyota, model: Corolla, fuelType: hybrid}
+      - {make: Skoda, model: Octavia, fuelType: diesel}
+      - {make: Skoda, model: Superb, fuelType: diesel}
+      - {make: Skoda, model: Kodiaq, fuelType: diesel}
+      - {make: Volkswagen, model: Passat, fuelType: diesel}
+      - {make: Volkswagen, model: Tiguan, fuelType: diesel}
+      - {make: BMW, model: "520", fuelType: diesel}
+      - {make: BMW, model: X5, fuelType: diesel}
     input:
       vehicleCategory: passenger-and-suv
-      make: "{make}"
       yearFrom: "{year_min}"
       priceFrom: "{price_min}"
       priceTo: "{price_max}"
-      maxResults: 5000
+      maxResults: 200               # mudeli kohta (10 mudelit = kuni 2000 kuulutust)
       fetchDetails: false
       proxyConfiguration:
         useApifyProxy: true

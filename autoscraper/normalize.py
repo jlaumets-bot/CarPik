@@ -123,6 +123,7 @@ def model_key(make: str, model) -> str:
     s = str(model or "").strip().lower()
     if not s:
         return ""
+    s = re.sub(r"^rav[\s-]+4", "rav4", s)            # mobile.de: "RAV 4", auto24: "RAV4"
     s = s.replace("-klasse", "").replace(" klasse", "").replace("-class", "").replace(" class", "")
     tok = re.split(r"[\s/,]+", s)[0]
     if make == "bmw":

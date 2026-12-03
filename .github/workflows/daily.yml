@@ -4,11 +4,15 @@ name: daily-buy-list
 
 on:
   schedule:
-    - cron: "15 2 * * *"        # 02:15 UTC = 04:15 Tallinna talveajal. auto24 täisvärskendus esmaspäeviti.
+    - cron: "15 2 * * 1,4"      # ALGUS: esmaspäeval ja neljapäeval 02:15 UTC (04:15 Tallinnas). Iga öö: "15 2 * * *"
   workflow_dispatch:
     inputs:
       force:
         description: "Käivita ka iganädalased allikad (auto24)"
+        type: boolean
+        default: false
+      ignore_budget:
+        description: "Ühekordne erand kuueelarvest"
         type: boolean
         default: false
       only:
@@ -58,11 +62,19 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           FORCE: ${{ inputs.force }}
           ONLY: ${{ inputs.only }}
+          IGNORE_BUDGET: ${{ inputs.ignore_budget }}
         run: |
           ARGS=()
           if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
+          if [ "$IGNORE_BUDGET" = "true" ]; then ARGS+=(--ignore-budget); fi
           if [ -n "$ONLY" ]; then ARGS+=(--only "$ONLY"); fi
           python -m autoscraper run "${ARGS[@]}"
+
+      - name: Katkestamisel või veal peata Apify käivitused
+        if: cancelled() || failure()
+        env:
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+        run: python -m autoscraper abort
 
       - name: Salvesta andmebaas järgmiseks ööks
         if: always()

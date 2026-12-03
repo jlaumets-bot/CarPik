@@ -12,6 +12,15 @@ filters:
   price_max_eur: 60000
   max_age_years: 10          # nt 2026. aastal alates 2016. aasta autodest
   mileage_max_km: 200000
+  # SIHITUD MUDELID (03.12.2026): ostunimekirja lähevad ainult need mark + mudel + kütus.
+  # models = mudeli võrdlusvõti (normalize.model_key): "C-HR" -> chr, BMW 520d -> 5, X5 -> x5.
+  # Peab klappima sources.yaml targets nimekirjadega. Tühi nimekiri = kõik.
+  makes: [BMW, Skoda, Toyota, Volkswagen]
+  targets:
+    - {make: Toyota, models: [rav4, chr, corolla], fuel: hybrid}
+    - {make: Skoda, models: [octavia, superb, kodiaq], fuel: diesel}
+    - {make: Volkswagen, models: [passat, tiguan], fuel: diesel}
+    - {make: BMW, models: ["5", x5], fuel: diesel}
 
 # Edasimüüja eeldused.
 dealer:
@@ -66,6 +75,12 @@ fx_fallback:
   PLN: 0.235
   CHF: 1.06
   EUR: 1.0
+
+# Apify kuueelarve. Jörgeni reegel: KOGU scrapimine kokku max 19 € kuus. 15 $ (~14 €) jätab varu.
+# Kood loeb Apify konto tegeliku kuukulu ja jätab käivituse vahele, kui see võiks eelarve ületada.
+# Lisaks on Apify kontol endal kuulimiit (praegu 19 $).
+budget:
+  monthly_usd: 15
 
 # TikToki igapäevane video (python -m autoscraper tiktok). Postitamine käsitsi pärast ülevaatust.
 tiktok:
