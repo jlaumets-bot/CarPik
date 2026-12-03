@@ -34,7 +34,13 @@ class Apify:
 
     def _req(self, method: str, path: str, **kw):
         for attempt in range(5):
-            r = self.s.request(method, API + path, timeout=60, **kw)
+            try:
+                # waitForFinish hoiab päringut kuni 60 s lahti, seega peab ooteaeg olema pikem
+                r = self.s.request(method, API + path, timeout=120, **kw)
+            except requests.RequestException as e:
+                log.warning("%s %s: %s, proovin uuesti", method, path, e)
+                time.sleep(2 ** attempt * 5)
+                continue
             if r.status_code in (429, 500, 502, 503, 504):
                 time.sleep(2 ** attempt * 5)
                 continue
