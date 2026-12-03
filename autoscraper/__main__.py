@@ -46,7 +46,7 @@ def fetch(name: str, src: dict, inputs: list[dict], fixtures: Path | None):
     items, usd, ok = [], 0.0, True
     for inp in inputs:
         try:
-            run, got = api.run(src["actor"], inp)
+            run, got = api.run(src["actor"], inp, max_usd=src.get("max_usd_per_run"))
             items += got
             usd += run.get("usageTotalUsd") or 0.0
         except ApifyError as e:
@@ -79,6 +79,9 @@ def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only
 
 def in_filters(car: dict, settings: dict, today: date) -> bool:
     f = settings["filters"]
+    makes = {m.lower() for m in f.get("makes") or []}
+    if makes and car["make"] not in makes:
+        return False
     p = car.get("net_price_eur") or car["price_eur"]
     return (f["price_min_eur"] <= p <= f["price_max_eur"] and car["year"] >= today.year - f["max_age_years"]
             and (car.get("mileage_km") or 0) <= f["mileage_max_km"])

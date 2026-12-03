@@ -39,8 +39,12 @@ class Apify:
             return r
         raise ApifyError(f"{method} {path} ebaõnnestus 5 korda")
 
-    def start(self, actor: str, run_input: dict, memory_mb: int | None = None) -> dict:
+    def start(self, actor: str, run_input: dict, memory_mb: int | None = None,
+              max_usd: float | None = None) -> dict:
         params = {"memory": memory_mb} if memory_mb else {}
+        if max_usd:
+            # Apify peatab tasulise (pay-per-event) aktori, kui selle käivituse kulu jõuab selle piirini.
+            params["maxTotalChargeUsd"] = max_usd
         return self._req("POST", f"/acts/{actor}/runs", json=run_input, params=params).json()["data"]
 
     def wait(self, run_id: str) -> dict:
@@ -64,8 +68,8 @@ class Apify:
                 return
             offset += page
 
-    def run(self, actor: str, run_input: dict) -> tuple[dict, list[dict]]:
-        run = self.start(actor, run_input)
+    def run(self, actor: str, run_input: dict, max_usd: float | None = None) -> tuple[dict, list[dict]]:
+        run = self.start(actor, run_input, max_usd=max_usd)
         log.info("Käivitasin %s (run %s)", actor, run["id"])
         run = self.wait(run["id"])
         if run["status"] != "SUCCEEDED":

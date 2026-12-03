@@ -4,6 +4,10 @@
 # schedule:  daily = iga öö; weekly = esmaspäeviti (ja alati, kui andmebaasis pole selle allika andmeid)
 # role:      source = välismaa ostukoht; home = koduturg (auto24, millega võrdleme)
 # input:     aktorile saadetav sisend. Väärtused {price_min} jne asendatakse settings.yaml filtritega.
+# max_usd_per_run: kõva kulupiir ühe Apify käivituse kohta (USD). Apify peatab aktori, kui piir täis.
+# KASVATAMINE: lülita allikaid sisse (enabled: true), tõsta maxResults/maxItems ja max_usd_per_run,
+#              lisa marke auto24 per_make nimekirja ja settings.yaml filters.makes alla.
+#
 # verified:  kas sisendi väljanimed on aktori dokumentatsioonist kontrollitud (true)
 #            või tuletatud sama autori teiste aktorite järgi (false). Kontrolli: python -m autoscraper probe
 #
@@ -20,13 +24,14 @@ sources:
     schedule: daily
     verified: true
     usd_per_1000: 0.59
+    max_usd_per_run: 2.0           # ALGUS: ~3000 kuulutust öö kohta max
     input:
       category: CAR
       priceMin: "{price_min}"
       priceMax: "{price_max}"
       yearMin: "{year_min}"
       mileageMax: "{mileage_max}"
-      maxResults: 0
+      maxResults: 3000              # ALGUS. 0 = piiramatult (kogu turg)
       moreResults: true
       includeDetails: true          # sama hind, annab CO2 ja massi
       descriptionMaxLength: 600
@@ -36,7 +41,7 @@ sources:
       excludeKeywords: {keywords: ["Unfall", "Motorschaden", "Getriebeschaden", "Bastler", "Export"]}
 
   autoscout24:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: multi                 # riik tuleb iga kuulutuse juurest
     site: AutoScout24
@@ -63,6 +68,7 @@ sources:
     schedule: daily
     verified: true
     usd_per_1000: 0.80
+    max_usd_per_run: 1.5
     currency: SEK
     input:
       # Blocketi filtrid on URL-is. Hinnad SEK-ides, läbisõit miilides (1 mil = 10 km).
@@ -71,10 +77,10 @@ sources:
       detailLevel: basic
       onlyNew: true
       monitorId: autoscraper-blocket
-      maxItems: 20000
+      maxItems: 1500                # ALGUS. Hiljem 20000
 
   bilbasen:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: DK
     site: Bilbasen
@@ -92,7 +98,7 @@ sources:
       stateKey: autoscraper-bilbasen
 
   nettiauto:
-    enabled: true
+    enabled: false            # ALGUS: välja lülitatud, et kulud oleksid väikesed
     role: source
     country: FI
     site: Nettiauto
@@ -116,30 +122,17 @@ sources:
     schedule: weekly
     verified: true
     usd_per_1000: 2.00
+    max_usd_per_run: 1.5           # ühe margi käivituse kohta
     # Aktor vajab marki (ilma margita otsib ainult Volkswageni), seega käivitame iga margi kohta eraldi.
+    # ALGUS: 8 populaarset marki. Täisnimekiri hiljem lisamiseks:
+    # Citroen, Dacia, Ford, Honda, Hyundai, Land Rover, Lexus, Mazda, Mitsubishi, Nissan, Opel,
+    # Peugeot, Porsche, Renault, Seat, Subaru, Tesla
     per_make:
       - Audi
       - BMW
-      - Citroen
-      - Dacia
-      - Ford
-      - Honda
-      - Hyundai
       - Kia
-      - Land Rover
-      - Lexus
-      - Mazda
       - Mercedes-Benz
-      - Mitsubishi
-      - Nissan
-      - Opel
-      - Peugeot
-      - Porsche
-      - Renault
-      - Seat
       - Skoda
-      - Subaru
-      - Tesla
       - Toyota
       - Volkswagen
       - Volvo
@@ -149,7 +142,7 @@ sources:
       yearFrom: "{year_min}"
       priceFrom: "{price_min}"
       priceTo: "{price_max}"
-      maxResults: 5000
+      maxResults: 700               # ALGUS, margi kohta. Hiljem 5000
       fetchDetails: false
       proxyConfiguration:
         useApifyProxy: true

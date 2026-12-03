@@ -12,6 +12,9 @@ filters:
   price_max_eur: 60000
   max_age_years: 10          # nt 2026. aastal alates 2016. aasta autodest
   mileage_max_km: 200000
+  # ALGUS: ainult need margid (peab klappima auto24 per_make nimekirjaga sources.yaml-is).
+  # Tühi nimekiri = kõik margid.
+  makes: [Audi, BMW, Kia, Mercedes-Benz, Skoda, Toyota, Volkswagen, Volvo]
 
 # Edasimüüja eeldused.
 dealer:
