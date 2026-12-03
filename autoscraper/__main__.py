@@ -24,6 +24,15 @@ log = logging.getLogger("autoscraper")
 ROOT = config.ROOT
 
 
+def expected_usd(src: dict) -> float:
+    """Ühe käivituse oodatav ülemkulu: kuulutuste piir × hind (+ käivitustasu ja proxy varu), max kulupiir."""
+    inp = src.get("input", {})
+    n = inp.get("maxResults") or inp.get("maxItems") or 0
+    est = n * src.get("usd_per_1000", 0) / 1000 + src.get("usd_per_run_extra", 0)
+    cap = src.get("max_usd_per_run") or 0
+    return min(cap, est) if est else cap
+
+
 def due_today(src: dict, name: str, db: DB, today: date, force: bool) -> bool:
     if force or src.get("schedule", "daily") == "daily":
         return True
@@ -78,7 +87,7 @@ def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only
             log.info("%s: täna ei käivitu (%s)", name, src.get("schedule"))
             continue
         inputs = actor_inputs(src, values)
-        worst = (src.get("max_usd_per_run") or 0) * len(inputs)
+        worst = expected_usd(src) * len(inputs)
         if budget and not fixtures and spent + worst > budget:
             log.warning("%s: jätan vahele, kuueelarve %s $ (kulutatud %.2f $, see käivitus kuni %.2f $)",
                         name, budget, spent, worst)

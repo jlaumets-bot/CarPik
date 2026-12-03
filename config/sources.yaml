@@ -127,7 +127,8 @@ sources:
     schedule: biweekly             # ALGUS: üle nädala (paaris nädala esmaspäev). Hiljem weekly
     verified: true
     usd_per_1000: 2.00
-    max_usd_per_run: 0.8           # ühe margi käivituse kohta (300 × 2 $/1000 + proxy)
+    max_usd_per_run: 5.0           # aktori miinimum on 5 $; tegeliku kulu piirab maxResults (300 × 2 $/1000)
+    usd_per_run_extra: 0.25        # käivitustasu 0,02 $ + proxy varu (OLETUS)
     # Aktor vajab marki (ilma margita otsib ainult Volkswageni), seega käivitame iga margi kohta eraldi.
     # ALGUS: 5 populaarset marki. Hiljem lisamiseks: Kia, Mercedes-Benz, Volvo,
     # Citroen, Dacia, Ford, Honda, Hyundai, Land Rover, Lexus, Mazda, Mitsubishi, Nissan, Opel,
