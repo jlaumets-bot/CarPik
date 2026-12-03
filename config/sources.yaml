@@ -29,12 +29,12 @@ sources:
     max_usd_per_run: 0.7           # kõva piir ühe käivituse kohta (250 kuulutust × 0,59 $/1000 ≈ 0,15 $)
     # SIHITUD MUDELID (03.12.2026): üks käivitus margi kohta, ainult Eestis hästi müüvad mudelid ja kütus.
     # Peab klappima auto24 targets ja settings.yaml filters.targets nimekirjaga.
-    # fuelType väärtused (HYBRID, DIESEL) on aktori väljundi järgi tuletatud: kontrolli probe'iga.
+    # fuelType ja mudelinimed kontrollitud probe'iga 03.12.2026 (5 kuulutust sihtmärgi kohta, ~0,5 senti).
     targets:
       - {make: Toyota, model: "RAV4,C-HR,Corolla", fuelType: [HYBRID], stateKey: autoscraper-mobilede-toyota}
       - {make: Skoda, model: "Octavia,Superb,Kodiaq", fuelType: [DIESEL], stateKey: autoscraper-mobilede-skoda}
       - {make: Volkswagen, model: "Passat,Tiguan", fuelType: [DIESEL], stateKey: autoscraper-mobilede-vw}
-      - {make: BMW, model: "520,530,540,X5", fuelType: [DIESEL], stateKey: autoscraper-mobilede-bmw}
+      - {make: BMW, model: "520,X5", fuelType: [DIESEL], stateKey: autoscraper-mobilede-bmw}
     input:
       category: CAR
       priceMin: "{price_min}"
@@ -142,7 +142,7 @@ sources:
     # Citroen, Dacia, Ford, Honda, Hyundai, Land Rover, Lexus, Mazda, Mitsubishi, Nissan, Opel,
     # Peugeot, Porsche, Renault, Seat, Subaru, Tesla
     # SIHITUD MUDELID (03.12.2026): aktor võtab ühe mudeli korraga, seega 10 käivitust.
-    # Mudelinimed on auto24 omad; C-HR ja BMW 5-seeria nimed kontrolli probe'iga.
+    # Mudelinimed kontrollitud probe'iga 03.12.2026. BMW 5-seeriast ainult 520 (sama mis mobile.de pool).
     targets:
       - {make: Toyota, model: RAV4, fuelType: hybrid}
       - {make: Toyota, model: C-HR, fuelType: hybrid}
