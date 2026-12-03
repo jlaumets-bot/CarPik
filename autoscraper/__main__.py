@@ -65,6 +65,12 @@ def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only
     summary = {}
     budget = settings.get("budget", {}).get("monthly_usd")
     spent = db.month_usd(today)
+    if budget and not fixtures:
+        from .apify import Apify
+        real = Apify().month_usage_usd()          # Apify konto tegelik kuukulu (kõik käivitused kokku)
+        if real is not None:
+            spent = max(spent, real)
+        log.info("Kuukulu %.2f $ / eelarve %s $", spent, budget)
     for name, src in sources.items():
         if not src.get("enabled") or (only and name != only):
             continue

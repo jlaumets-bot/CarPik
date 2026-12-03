@@ -80,6 +80,16 @@ class Apify:
                 return
             offset += page
 
+    def month_usage_usd(self) -> float | None:
+        """Selle Apify kuu tegelik kulu kontol (GET /v2/users/me/limits). None, kui ei õnnestu."""
+        try:
+            d = self._req("GET", "/users/me/limits").json()["data"]
+            v = (d.get("current") or {}).get("monthlyUsageUsd")
+            return float(v) if v is not None else None
+        except Exception as e:  # noqa: BLE001
+            log.warning("Apify kuukulu ei saanud lugeda: %s", e)
+            return None
+
     def abort(self, run_id: str) -> str:
         return self._req("POST", f"/actor-runs/{run_id}/abort").json()["data"]["status"]
 

@@ -70,7 +70,8 @@ fx_fallback:
   CHF: 1.06
   EUR: 1.0
 
-# Apify kuueelarve. Kood jätab käivituse vahele, kui see võiks eelarve ületada.
+# Apify kuueelarve. Jörgeni reegel: KOGU scrapimine kokku max 19 € kuus. 15 $ (~14 €) jätab varu.
+# Kood loeb Apify konto tegeliku kuukulu ja jätab käivituse vahele, kui see võiks eelarve ületada.
 # Lisaks on Apify kontol endal kuulimiit (praegu 19 $).
 budget:
   monthly_usd: 15
