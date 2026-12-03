@@ -11,6 +11,10 @@ on:
         description: "Käivita ka iganädalased allikad (auto24)"
         type: boolean
         default: false
+      ignore_budget:
+        description: "Ühekordne erand kuueelarvest"
+        type: boolean
+        default: false
       only:
         description: "Ainult üks allikas (nt blocket). Tühi = kõik"
         type: string
@@ -58,9 +62,11 @@ jobs:
           APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
           FORCE: ${{ inputs.force }}
           ONLY: ${{ inputs.only }}
+          IGNORE_BUDGET: ${{ inputs.ignore_budget }}
         run: |
           ARGS=()
           if [ "$FORCE" = "true" ]; then ARGS+=(--force); fi
+          if [ "$IGNORE_BUDGET" = "true" ]; then ARGS+=(--ignore-budget); fi
           if [ -n "$ONLY" ]; then ARGS+=(--only "$ONLY"); fi
           python -m autoscraper run "${ARGS[@]}"
 

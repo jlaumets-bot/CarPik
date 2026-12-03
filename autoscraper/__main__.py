@@ -60,10 +60,10 @@ def fetch(name: str, src: dict, inputs: list[dict], fixtures: Path | None):
 
 
 def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only: str | None,
-           fixtures: Path | None, force: bool) -> dict:
+           fixtures: Path | None, force: bool, ignore_budget: bool = False) -> dict:
     values = config.placeholders(settings, rates, today)
     summary = {}
-    budget = settings.get("budget", {}).get("monthly_usd")
+    budget = None if ignore_budget else settings.get("budget", {}).get("monthly_usd")
     spent = db.month_usd(today)
     if budget and not fixtures:
         from .apify import Apify
@@ -200,6 +200,7 @@ def main(argv=None):
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "autoscraper.db")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     ap.add_argument("--force", action="store_true", help="käivita ka iganädalased allikad")
+    ap.add_argument("--ignore-budget", action="store_true", help="ühekordne erand kuueelarvest (käivituse kulupiirid jäävad)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -213,7 +214,7 @@ def main(argv=None):
     try:
         summary = None
         if a.cmd == "run":
-            summary = ingest(db, settings, sources, rates, a.today, a.only, a.fixtures, a.force)
+            summary = ingest(db, settings, sources, rates, a.today, a.only, a.fixtures, a.force, a.ignore_budget)
         build_report(db, settings, a.today, summary)
         db.prune(a.today)
     finally:
