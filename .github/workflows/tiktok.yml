@@ -1,0 +1,67 @@
+# Iga hommik üks TikToki video viimasest ostunimekirjast. Apify't ei kutsu (kulu 0).
+# Video läheb harusse "tiktok-videod" (viimased 7 päeva). Postitamine ainult käsitsi pärast Jörgeni OK-d.
+name: tiktok-daily
+
+on:
+  schedule:
+    - cron: "0 5 * * *"        # 05:00 UTC = 07:00 Tallinnas (talvel)
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: daily-buy-list        # ootab, kui öine ostunimekiri veel jookseb
+  cancel-in-progress: false
+
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt playwright
+
+      - name: Viimane andmebaas
+        uses: actions/cache/restore@v4
+        with:
+          path: data/autoscraper.db
+          key: autoscraper-db-tiktok-${{ github.run_id }}
+          restore-keys: autoscraper-db-
+
+      - name: Ostunimekiri andmebaasist (ilma Apify'ta)
+        run: |
+          test -f data/autoscraper.db || { echo "::warning::Andmebaasi pole veel"; exit 0; }
+          python -m autoscraper report
+
+      - name: Eelmised videod ja juba näidatud autod
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/out" && cd "$RUNNER_TEMP/out"
+          git init -q -b tiktok-videod
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          if git fetch -q --depth 1 origin tiktok-videod; then git checkout -q FETCH_HEAD -- .; fi
+          touch kasutatud.txt
+
+      - name: Tee video
+        run: |
+          test -f site/report.json || exit 0
+          which ffmpeg || (sudo apt-get update -q && sudo apt-get install -y -q ffmpeg)
+          python -m playwright install --with-deps chromium
+          python -m autoscraper tiktok --used "$RUNNER_TEMP/out/kasutatud.txt"
+
+      - name: Salvesta harusse tiktok-videod
+        run: |
+          OUT="$RUNNER_TEMP/out"
+          [ -d tiktok ] && cp -r tiktok/* "$OUT/" || true
+          cd "$OUT"
+          rm -f */*-foto.jpg */*.html
+          ls -d 20*/ 2>/dev/null | sort | head -n -7 | xargs -r rm -rf
+          git add -A
+          git -c user.name="carpik-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "TikTok $(date -u +%F)" || exit 0
+          git push -q -f origin HEAD:tiktok-videod

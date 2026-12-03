@@ -91,7 +91,7 @@ class Clip:
     countries: list = None    # allikariigid
     on_list: int = 0          # mitu autot tänases nimekirjas
     date_label: str = ""      # nt "3.12.2026" (näitab, et auto on tänasest nimekirjast)
-    kicker: str = "Tänane leid"
+    kicker: str = "Leid ostunimekirjast"
 
     @property
     def costs_total(self) -> int:
@@ -132,9 +132,11 @@ def to_clip(card: dict) -> Clip:
     )
 
 
-def pick(cards: list[dict], count: int, skip_top: int, min_profit: int) -> list[dict]:
-    """Jätab parimad `skip_top` maksvatele klientidele, eelistab kindlamaid hinnanguid ja eri marke."""
+def pick(cards: list[dict], count: int, skip_top: int, min_profit: int, exclude: set | None = None) -> list[dict]:
+    """Jätab parimad `skip_top` maksvatele klientidele, eelistab kindlamaid hinnanguid ja eri marke.
+    `exclude`: juba näidatud kuulutused."""
     ranked = sorted(cards, key=lambda c: c["profit"], reverse=True)[skip_top:]
+    ranked = [c for c in ranked if c["id"] not in (exclude or set())]
     ranked = [c for c in ranked if c.get("accident") is not True]   # avariiline auto ei sobi reklaami
     ok = [c for c in ranked if c["profit"] >= min_profit and c.get("conf") in ("medium", "high")]
     out, makes = [], set()
@@ -236,13 +238,15 @@ def fetch_photo(url: str, dest: Path) -> bool:
 
 
 def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps: int, dry: bool = False,
-        ids: list[str] | None = None, report_path: Path | None = None, listing_photos: bool = True) -> list[Path]:
+        ids: list[str] | None = None, report_path: Path | None = None, listing_photos: bool = True,
+        used_file: Path | None = None) -> list[Path]:
     report = json.loads((report_path or root / "site" / "report.json").read_text(encoding="utf-8"))
     if ids:   # käsitsi valitud kuulutused
         by_id = {c["id"]: c for c in report["cars"]}
         chosen = [by_id[i] for i in ids if i in by_id]
     else:
-        chosen = pick(report["cars"], count, skip_top, min_profit)
+        used = set(used_file.read_text(encoding="utf-8").split()) if used_file and used_file.exists() else set()
+        chosen = pick(report["cars"], count, skip_top, min_profit, used)   # sama autot teist korda ei näita
     if not chosen:
         log.warning("TikTok: sobivat autot pole (nimekirjas %d autot, %d parimat jäetakse välja)",
                     len(report["cars"]), skip_top)
@@ -269,4 +273,7 @@ def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps
             render(clip, base.with_suffix(".mp4"), base.with_name(base.name + "-kaas.png"), root / "site", fps)
         log.info("TikTok: %s (kasum %s)", base.name, eur(clip.profit))
         made.append(base)
+    if used_file and not dry:
+        with used_file.open("a", encoding="utf-8") as f:
+            f.writelines(c["id"] + "\n" for c in chosen)
     return made

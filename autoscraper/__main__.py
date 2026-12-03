@@ -243,6 +243,7 @@ def main(argv=None):
     ap.add_argument("--dry", action="store_true", help="tiktok: ainult tekstid, ilma videota")
     ap.add_argument("--ids", help="tiktok: komaga eraldatud kuulutuste id-d (käsitsi valik)")
     ap.add_argument("--report", type=Path, help="tiktok: report.json muu asukoht")
+    ap.add_argument("--used", type=Path, help="tiktok: fail juba näidatud kuulutuste id-dega (neid ei korrata)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
 
@@ -257,7 +258,7 @@ def main(argv=None):
         t = settings.get("tiktok", {})
         tiktok.run(ROOT, a.today, a.count or t.get("count", 1), t.get("hold_back_top_n", 0),
                    t.get("min_profit_eur", 800), t.get("fps", 30), a.dry,
-                   a.ids.split(",") if a.ids else None, a.report, t.get("listing_photos", True))
+                   a.ids.split(",") if a.ids else None, a.report, t.get("listing_photos", True), a.used)
         return
     db = DB(a.db)
     try:

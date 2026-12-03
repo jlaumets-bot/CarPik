@@ -50,3 +50,28 @@ def test_fetch_photo_rejects_non_image(tmp_path, monkeypatch):
     assert tiktok.fetch_photo("https://x/y.jpg", tmp_path / "f.jpg") is False
     monkeypatch.setattr(urllib.request, "urlopen", lambda *a, **k: R(b"\xff\xd8\xff" + b"0" * 6000))
     assert tiktok.fetch_photo("https://x/y.jpg", tmp_path / "f.jpg") is True
+
+
+def test_pick_skips_used_but_keeps_hold_back():
+    from autoscraper.tiktok import pick
+    cars = [{"id": str(i), "make": f"M{i}", "profit": 5000 - i * 100, "conf": "high"} for i in range(5)]
+    assert [c["id"] for c in pick(cars, 1, 1, 800, {"1"})] == ["2"]
+    assert [c["id"] for c in pick(cars, 1, 0, 800, {"0"})] == ["1"]
+
+
+def test_run_records_used_ids(tmp_path, monkeypatch):
+    import json
+    from datetime import date
+    from autoscraper import tiktok
+    cars = [{"id": f"x{i}", "make": f"M{i}", "model": "A", "year": 2020, "km": 1, "fuel": "diesel",
+             "src": {"c": "DE", "km": 1600}, "vat": False, "buy": 10000, "buyGross": 10000, "transport": 900,
+             "reg": 300, "tax": 100, "prep": 300, "risk": 300, "vatCost": 500, "sale": 16000, "profit": 4000 - i,
+             "conf": "high"} for i in range(3)]
+    rep = tmp_path / "r.json"
+    rep.write_text(json.dumps({"cars": cars, "stats": {}}))
+    used = tmp_path / "used.txt"
+    used.write_text("x0\n")
+    monkeypatch.setattr(tiktok, "render", lambda *a, **k: None)
+    made = tiktok.run(tmp_path, date(2026, 12, 4), 1, 0, 800, 30, report_path=rep, listing_photos=False, used_file=used)
+    assert len(made) == 1 and "m1" in made[0].name
+    assert used.read_text().split() == ["x0", "x1"]
