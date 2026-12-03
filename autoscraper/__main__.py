@@ -123,12 +123,17 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
     specs = SpecFiller(cands)
     dom = db.days_on_market()
     cards, checked = [], 0
+    from collections import Counter
+    why = Counter()
+    best = []
     for car in cands:
         if not in_filters(car, settings, today):
+            why["filtrist väljas"] += 1
             continue
         checked += 1
         est = comps.estimate(car)
         if not est:
+            why["alla 3 sarnase auto24-s"] += 1
             continue
         car = specs.fill(car)
         cost = costs.compute(car, est["sale"], settings, today)
@@ -136,10 +141,19 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
             cost["tax_estimated"] = True
             cost["tax_notes"] = ["CO2/mass võetud sama mudeli teistest kuulutustest"] + [
                 n for n in cost["tax_notes"] if "puudub" not in n]
+        best.append((cost["profit"], car["make"], car["model"], car["year"], car.get("mileage_km"),
+                     cost["buy"], cost["landed"], est["sale"], est["comps"]))
         if cost["profit"] < rcfg["min_profit_eur"] or cost["margin"] < rcfg["min_margin"]:
+            why["kasum liiga väike"] += 1
             continue
         days = dom.get((car["make"], car["model_key"]), settings["dealer"]["holding_days"])
         cards.append(report.to_card(car, est, cost, days, today))
+    log.info("Põhjused: %s", dict(why))
+    key = lambda x: (x["make"], x["model_key"], x["fuel"], x["gearbox"])  # noqa: E731
+    log.info("auto24 top mudelid: %s", Counter(key(h) for h in home).most_common(12))
+    log.info("Välismaa top mudelid: %s", Counter(key(c) for c in cands if in_filters(c, settings, today)).most_common(12))
+    for b in sorted(best, reverse=True)[:8]:
+        log.info("Parim: kasum %s | %s %s %s %s km | ost %s omahind %s müük %s (%s sarnast)", *b)
     cards.sort(key=lambda c: c["profit"], reverse=True)
     cards = cards[: rcfg["max_cars"]]
     hist = db.run_history(7)
