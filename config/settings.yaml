@@ -14,7 +14,7 @@ filters:
   mileage_max_km: 200000
   # ALGUS: ainult need margid (peab klappima auto24 per_make nimekirjaga sources.yaml-is).
   # Tühi nimekiri = kõik margid.
-  makes: [Audi, BMW, Kia, Mercedes-Benz, Skoda, Toyota, Volkswagen, Volvo]
+  makes: [Audi, BMW, Skoda, Toyota, Volkswagen]
 
 # Edasimüüja eeldused.
 dealer:
@@ -69,3 +69,8 @@ fx_fallback:
   PLN: 0.235
   CHF: 1.06
   EUR: 1.0
+
+# Apify kuueelarve. Kood jätab käivituse vahele, kui see võiks eelarve ületada.
+# Lisaks on Apify kontol endal kuulimiit (praegu 19 $).
+budget:
+  monthly_usd: 15

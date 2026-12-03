@@ -4,7 +4,7 @@ name: daily-buy-list
 
 on:
   schedule:
-    - cron: "15 2 * * *"        # 02:15 UTC = 04:15 Tallinna talveajal. auto24 täisvärskendus esmaspäeviti.
+    - cron: "15 2 * * 1,4"      # ALGUS: esmaspäeval ja neljapäeval 02:15 UTC (04:15 Tallinnas). Iga öö: "15 2 * * *"
   workflow_dispatch:
     inputs:
       force:

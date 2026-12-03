@@ -67,9 +67,10 @@ Allikad ja aktorite sisendid on failis `config/sources.yaml`. Allika väljalüli
 
 ## Kulud (hinnang, kontrolli Apify arvelt)
 
-**Praegu on sees "algus" seadistus** (03.12.2026): ainult mobile.de ja Blocket, 8 marki, iga käivituse kohta kõva kulupiir (`max_usd_per_run`).
-Ülempiir: ~3 $ öö kohta (mobile.de ≤ 3000 ja Blocket ≤ 1500 kuulutust) + auto24 ~11 $ nädalas (8 marki × ≤ 700) + proxy.
-See teeb kõige rohkem ~140 $ kuus; tegelik summa on tõenäoliselt väiksem, sest pärast esimest ööd tulevad ainult uued kuulutused.
+**Praegu on sees "algus" seadistus** (03.12.2026), eelarve 15 $ kuus:
+- ainult mobile.de, 5 marki (Audi, BMW, Skoda, Toyota, VW), kuni 1000 kuulutust, 2 korda nädalas (E ja N): ~0,6 $ korra kohta, ~5 $ kuus;
+- auto24 sama 5 marki, kuni 300 kuulutust margi kohta, üle nädala: ~3 $ korra kohta, ~6–7 $ kuus + proxy;
+- kokku hinnanguliselt ~12–14 $ kuus. Kood ei alusta käivitust, mis võiks ületada `budget.monthly_usd` (15 $).
 Kasvatamiseks vaata `config/sources.yaml` algust (märksõna ALGUS).
 
 Aktorite hinnad 02.12.2026 Apify lehtedelt: mobile.de 0,59 $/1000, AutoScout24 0,49 $/1000, Blocket kuni 0,80 $/1000, Bilbasen 2,00 $/1000, Nettiauto 1,10 $/1000 kuulutust. auto24: 0,02 $ käivituse kohta + 2,00 $/1000 kuulutust + residential proxy (umbes 8 $/GB).

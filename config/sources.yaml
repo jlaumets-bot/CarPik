@@ -1,7 +1,8 @@
 # Apify aktorid iga allika jaoks.
 #
 # actor:     Apify aktori ID kujul "kasutaja~nimi"
-# schedule:  daily = iga öö; weekly = esmaspäeviti (ja alati, kui andmebaasis pole selle allika andmeid)
+# schedule:  daily = iga kord, kui workflow käib; weekly = esmaspäeviti; biweekly = paaris nädala esmaspäeval
+#            (ja alati, kui andmebaasis pole selle allika andmeid)
 # role:      source = välismaa ostukoht; home = koduturg (auto24, millega võrdleme)
 # input:     aktorile saadetav sisend. Väärtused {price_min} jne asendatakse settings.yaml filtritega.
 # max_usd_per_run: KOHUSTUSLIK kõva kulupiir ühe Apify käivituse kohta (USD). Apify peatab aktori, kui piir täis.
@@ -25,14 +26,14 @@ sources:
     schedule: daily
     verified: true
     usd_per_1000: 0.59
-    max_usd_per_run: 2.0           # ALGUS: ~3000 kuulutust öö kohta max
+    max_usd_per_run: 0.7           # ALGUS: 1000 kuulutust × 0,59 $/1000
     input:
       category: CAR
       priceMin: "{price_min}"
       priceMax: "{price_max}"
       yearMin: "{year_min}"
       mileageMax: "{mileage_max}"
-      maxResults: 3000              # ALGUS. 0 = piiramatult (kogu turg)
+      maxResults: 1000              # ALGUS. Hiljem nt 20000
       moreResults: true
       includeDetails: true          # sama hind, annab CO2 ja massi
       descriptionMaxLength: 600
@@ -62,7 +63,7 @@ sources:
       stateKey: autoscraper-as24
 
   blocket:
-    enabled: true
+    enabled: false            # ALGUS: välja, et püsida 15 $/kuu sees
     role: source
     country: SE
     site: Blocket
@@ -123,30 +124,27 @@ sources:
     country: EE
     site: auto24.ee
     actor: studio-amba~auto24-ee-scraper
-    schedule: weekly
+    schedule: biweekly             # ALGUS: üle nädala (paaris nädala esmaspäev). Hiljem weekly
     verified: true
     usd_per_1000: 2.00
-    max_usd_per_run: 1.5           # ühe margi käivituse kohta
+    max_usd_per_run: 0.8           # ühe margi käivituse kohta (300 × 2 $/1000 + proxy)
     # Aktor vajab marki (ilma margita otsib ainult Volkswageni), seega käivitame iga margi kohta eraldi.
-    # ALGUS: 8 populaarset marki. Täisnimekiri hiljem lisamiseks:
+    # ALGUS: 5 populaarset marki. Hiljem lisamiseks: Kia, Mercedes-Benz, Volvo,
     # Citroen, Dacia, Ford, Honda, Hyundai, Land Rover, Lexus, Mazda, Mitsubishi, Nissan, Opel,
     # Peugeot, Porsche, Renault, Seat, Subaru, Tesla
     per_make:
       - Audi
       - BMW
-      - Kia
-      - Mercedes-Benz
       - Skoda
       - Toyota
       - Volkswagen
-      - Volvo
     input:
       vehicleCategory: passenger-and-suv
       make: "{make}"
       yearFrom: "{year_min}"
       priceFrom: "{price_min}"
       priceTo: "{price_max}"
-      maxResults: 700               # ALGUS, margi kohta. Hiljem 5000
+      maxResults: 300               # ALGUS, margi kohta. Hiljem 5000
       fetchDetails: false
       proxyConfiguration:
         useApifyProxy: true

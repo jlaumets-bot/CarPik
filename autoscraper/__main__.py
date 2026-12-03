@@ -27,7 +27,11 @@ ROOT = config.ROOT
 def due_today(src: dict, name: str, db: DB, today: date, force: bool) -> bool:
     if force or src.get("schedule", "daily") == "daily":
         return True
-    return today.weekday() == 0 or not db.has_source(name)   # weekly: esmaspäeval või kui andmeid pole
+    if not db.has_source(name):
+        return True                                          # andmeid pole: käivita kohe
+    if src.get("schedule") == "biweekly":
+        return today.weekday() == 0 and today.isocalendar()[1] % 2 == 0   # paaris nädala esmaspäev
+    return today.weekday() == 0                              # weekly: esmaspäeval
 
 
 def actor_inputs(src: dict, values: dict) -> list[dict]:
@@ -59,13 +63,22 @@ def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only
            fixtures: Path | None, force: bool) -> dict:
     values = config.placeholders(settings, rates, today)
     summary = {}
+    budget = settings.get("budget", {}).get("monthly_usd")
+    spent = db.month_usd(today)
     for name, src in sources.items():
         if not src.get("enabled") or (only and name != only):
             continue
         if not due_today(src, name, db, today, force or bool(fixtures)):
             log.info("%s: täna ei käivitu (%s)", name, src.get("schedule"))
             continue
-        raw, usd, ok = fetch(name, src, actor_inputs(src, values), fixtures)
+        inputs = actor_inputs(src, values)
+        worst = (src.get("max_usd_per_run") or 0) * len(inputs)
+        if budget and not fixtures and spent + worst > budget:
+            log.warning("%s: jätan vahele, kuueelarve %s $ (kulutatud %.2f $, see käivitus kuni %.2f $)",
+                        name, budget, spent, worst)
+            continue
+        raw, usd, ok = fetch(name, src, inputs, fixtures)
+        spent += usd
         cur = src.get("currency", "EUR")
         rows = [r for r in (normalize(name, src["site"], src["country"], x, cur, rates, today) for x in raw) if r]
         st = db.upsert(rows, src["role"], today)
