@@ -12,9 +12,15 @@ filters:
   price_max_eur: 60000
   max_age_years: 10          # nt 2026. aastal alates 2016. aasta autodest
   mileage_max_km: 200000
-  # ALGUS: ainult need margid (peab klappima auto24 per_make nimekirjaga sources.yaml-is).
-  # Tühi nimekiri = kõik margid.
-  makes: [Audi, BMW, Skoda, Toyota, Volkswagen]
+  # SIHITUD MUDELID (03.12.2026): ostunimekirja lähevad ainult need mark + mudel + kütus.
+  # models = mudeli võrdlusvõti (normalize.model_key): "C-HR" -> chr, BMW 520d -> 5, X5 -> x5.
+  # Peab klappima sources.yaml targets nimekirjadega. Tühi nimekiri = kõik.
+  makes: [BMW, Skoda, Toyota, Volkswagen]
+  targets:
+    - {make: Toyota, models: [rav4, chr, corolla], fuel: hybrid}
+    - {make: Skoda, models: [octavia, superb, kodiaq], fuel: diesel}
+    - {make: Volkswagen, models: [passat, tiguan], fuel: diesel}
+    - {make: BMW, models: ["5", x5], fuel: diesel}
 
 # Edasimüüja eeldused.
 dealer:

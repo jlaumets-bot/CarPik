@@ -44,6 +44,10 @@ def due_today(src: dict, name: str, db: DB, today: date, force: bool) -> bool:
 
 
 def actor_inputs(src: dict, values: dict) -> list[dict]:
+    """Üks sisend iga käivituse kohta. targets: iga sihtmärgi väljad kirjutatakse üle põhisisendi peale."""
+    if src.get("targets"):
+        base = config.fill(src["input"], values)
+        return [{**base, **config.fill(t, values)} for t in src["targets"]]
     if src.get("per_make"):
         return [config.fill(src["input"], {**values, "make": m}) for m in src["per_make"]]
     return [config.fill(src["input"], values)]
@@ -110,6 +114,10 @@ def in_filters(car: dict, settings: dict, today: date) -> bool:
     makes = {m.lower() for m in f.get("makes") or []}
     if makes and car["make"] not in makes:
         return False
+    targets = f.get("targets")
+    if targets and not any(car["make"] == t["make"].lower() and car["model_key"] in t["models"]
+                           and car["fuel"] == t["fuel"] for t in targets):
+        return False
     p = car.get("net_price_eur") or car["price_eur"]
     return (f["price_min_eur"] <= p <= f["price_max_eur"] and car["year"] >= today.year - f["max_age_years"]
             and (car.get("mileage_km") or 0) <= f["mileage_max_km"])
@@ -171,7 +179,8 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
     return cards
 
 
-def probe(sources: dict, settings: dict, rates: dict, only: str | None):
+def probe(sources: dict, settings: dict, rates: dict, only: str | None, match: str | None = None):
+    """Võtab iga sihtmärgi kohta 5 kuulutust. match: ainult sisendid, mille mark/mudel sisaldab seda teksti."""
     from .apify import Apify
     api = Apify()
     values = config.placeholders(settings, rates)
@@ -180,24 +189,28 @@ def probe(sources: dict, settings: dict, rates: dict, only: str | None):
     for name, src in sources.items():
         if only and name != only:
             continue
-        inp = actor_inputs(src, values)[0]
-        for k in ("maxResults", "maxItems"):
-            if k in inp:
-                inp[k] = 5
-        inp.pop("incrementalMode", None)   # ära riku igaöist olekut
-        inp.pop("onlyNew", None)
-        try:
-            _, items = api.run(src["actor"], inp, max_usd=0.5)
-        except Exception as e:  # noqa: BLE001
-            print(f"\n=== {name}: VIGA {e}")
+        if not src.get("enabled") and not only:
             continue
-        (out_dir / f"{name}.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
-        keys = sorted({k for it in items for k in it})
-        print(f"\n=== {name}: {len(items)} kirjet. Väljad: {', '.join(keys)}")
-        if items:
-            n = normalize(name, src["site"], src["country"], items[0], src.get("currency", "EUR"), rates)
-            print("Normaliseeritud:", json.dumps(n, ensure_ascii=False, indent=1) if n else
-                  "EI ÕNNESTUNUD (puudub mark/mudel/hind/aasta) -> täienda normalize.py")
+        for i, inp in enumerate(actor_inputs(src, values)):
+            label = f"{name} {inp.get('make', '')} {inp.get('model', '')} {inp.get('fuelType', '')}".strip()
+            if match and not any(m.strip().lower() in label.lower() for m in match.split(",")):
+                continue
+            for k in ("maxResults", "maxItems"):
+                if k in inp:
+                    inp[k] = 5
+            inp.pop("incrementalMode", None)   # ära riku igaöist olekut
+            inp.pop("onlyNew", None)
+            try:
+                run, items = api.run(src["actor"], inp, max_usd=max(0.5, src.get("max_usd_per_run") or 0))
+            except Exception as e:  # noqa: BLE001
+                print(f"\n=== {label}: VIGA {e}")
+                continue
+            (out_dir / f"{name}_{i}.json").write_text(json.dumps(items, ensure_ascii=False, indent=1), encoding="utf-8")
+            print(f"\n=== {label}: {len(items)} kirjet, kulu {run.get('usageTotalUsd')} $")
+            for it in items:
+                n = normalize(name, src["site"], src["country"], it, src.get("currency", "EUR"), rates)
+                print("  ", it.get("make"), "|", it.get("model"), "|", it.get("fuelType"), "->",
+                      (n["make"], n["model_key"], n["fuel"], n["year"], n["price_eur"]) if n else "EI NORMALISEERU")
 
 
 def abort_active():
@@ -223,6 +236,7 @@ def main(argv=None):
     ap.add_argument("--db", type=Path, default=ROOT / "data" / "autoscraper.db")
     ap.add_argument("--today", type=date.fromisoformat, default=date.today())
     ap.add_argument("--force", action="store_true", help="käivita ka iganädalased allikad")
+    ap.add_argument("--match", help="probe: ainult sihtmärgid, mille mark/mudel sisaldab seda teksti")
     ap.add_argument("--ignore-budget", action="store_true", help="ühekordne erand kuueelarvest (käivituse kulupiirid jäävad)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
@@ -232,7 +246,7 @@ def main(argv=None):
     if a.cmd == "abort":
         return abort_active()
     if a.cmd == "probe":
-        return probe(sources, settings, rates, a.only)
+        return probe(sources, settings, rates, a.only, a.match)
     db = DB(a.db)
     try:
         summary = None
