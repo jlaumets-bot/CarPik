@@ -200,12 +200,30 @@ SERVICE_WORDS = ("scheckheft", "servicebok", "servicehistorik", "huoltokirja", "
                  "servicebog", "hooldusraamat", "onderhoudshistorie", "carnet d'entretien")
 
 
+_MOBILE_IMG = re.compile(r"^https?://(?:m\.mobile\.de/yams-proxy/)?(img\.classistatic\.de/api/v1/mo-prod/images/[^?#]+)")
+
+
+def photo_url(url: str | None) -> str | None:
+    """Teeb kuulutuse foto lingi allalaaditavaks.
+
+    mobile.de annab pildi ainult koos suuruse reegliga (?rule=...); ilma selleta vastab server 400.
+    Näide: m.mobile.de/yams-proxy/img.classistatic.de/api/v1/mo-prod/images/0d/<id>
+        -> https://img.classistatic.de/api/v1/mo-prod/images/0d/<id>?rule=mo-1024.jpg
+    """
+    if not url:
+        return url
+    m = _MOBILE_IMG.match(url)
+    if m and "rule=" not in url:
+        return f"https://{m.group(1)}?rule=mo-1024.jpg"
+    return url
+
+
 def _first_image(v):
     if isinstance(v, list) and v:
         v = v[0]
     if isinstance(v, dict):
         v = pick(v, "url", "src", "large", "uri")
-    return v if isinstance(v, str) else None
+    return photo_url(v) if isinstance(v, str) else None
 
 
 def _boolish(v):

@@ -110,3 +110,13 @@ def test_no_video_when_no_listing_photo(tmp_path, monkeypatch):
     rep.write_text(json.dumps({"cars": cars, "stats": {}}))
     monkeypatch.setattr(tiktok, "render", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no render")))
     assert tiktok.run(tmp_path, date(2026, 12, 5), 1, 0, 800, 30, report_path=rep) == []
+
+
+def test_mobile_de_photo_url_gets_size_rule():
+    from autoscraper.normalize import photo_url
+    raw = "https://m.mobile.de/yams-proxy/img.classistatic.de/api/v1/mo-prod/images/0d/0dba9af7-a23c"
+    assert photo_url(raw) == "https://img.classistatic.de/api/v1/mo-prod/images/0d/0dba9af7-a23c?rule=mo-1024.jpg"
+    ok = "https://img.classistatic.de/api/v1/mo-prod/images/0d/x?rule=mo-640.jpg"
+    assert photo_url(ok) == ok
+    assert photo_url("https://example.com/a.jpg") == "https://example.com/a.jpg"
+    assert photo_url(None) is None
