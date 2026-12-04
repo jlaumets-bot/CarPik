@@ -1,0 +1,29 @@
+# Loob Stripe'is Carpiku toote, 99 €/kuu hinna ja maksmise lingi. Kordamisel ei loo uut, vaid leiab olemasoleva.
+# Vajab secretit STRIPE_API_KEY. Link ja id-d on töö kokkuvõttes (Summary). Võtit ei prindita.
+name: stripe-setup
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [claude/project-thread-u31bdg]
+    paths: [.github/workflows/stripe-setup.yml]
+
+permissions:
+  contents: read
+
+jobs:
+  setup:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - name: Toode, hind ja maksmise link
+        run: python -m autoscraper.stripe_billing setup
+      - name: Aktiivsete tellijate arv
+        run: python -m autoscraper.stripe_billing count

@@ -104,3 +104,15 @@ email:
   subscribe_url: https://carpik.eu
   send_when_empty: false             # kui täna autosid pole, kirja ei saadeta
   report_url: https://jlaumets-bot.github.io/CarPik/
+
+# Stripe: igahommikuse nimekirja tellimus (python -m autoscraper.stripe_billing setup loob need Stripe'is).
+# Võti: GitHubi secret STRIPE_API_KEY (piiratud live-võti). Tellijate aadresse ei hoita repos.
+stripe:
+  product_name: "Carpik – igahommikune ostunimekiri"
+  product_description: "Iga hommik e-postile kuni 10 autot Euroopast, mis toovad Eestis kasumit, koos kõigi kuludega (transport, registreerimistasu, automaks)."
+  price_nickname: "Start 99 €/kuu"
+  amount_cents: 9900
+  currency: eur
+  interval: month
+  success_url: https://carpik.eu/?tellitud=1
+  payment_link_url: ""          # täidetakse pärast setup'i
