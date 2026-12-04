@@ -4,8 +4,10 @@
   python -m autoscraper.mailer --dry out.html     # ainult kirjutab kirja faili, ei saada
   python -m autoscraper.mailer --demo nimi@firma.ee --sent demo_saadetud.txt   # ühekordne tasuta demo (5 autot)
 
-Igahommikune kiri (kuni 10 autot) läheb ainult MAKSVATELE klientidele.
-Saajad: GitHubi secret EMAIL_TO (komaga eraldatud). Kui see puudub, settings.yaml email.to.
+Igahommikune kiri (kuni 10 autot) läheb ainult MAKSVATELE klientidele:
+  - aktiivse Stripe'i tellimusega kliendid (secret STRIPE_API_KEY; aadressid loetakse Stripe'ist, mitte repost)
+  - pluss GitHubi secret EMAIL_TO (komaga eraldatud; nt Jörgeni enda koopia või arvega maksjad).
+    Kui EMAIL_TO puudub, settings.yaml email.to.
 Demo: üks kord aadressi kohta, ainult 5 autot. --sent failis on aadresside räsid (sha256), mitte aadressid.
 Iga saaja saab eraldi kirja, nii et keegi ei näe teiste aadresse.
 Käivitub ainult siis, kui secret RESEND_API_KEY on olemas.
@@ -24,7 +26,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from . import config
+from . import config, stripe_billing
 
 API = "https://api.resend.com/emails"
 log = logging.getLogger(__name__)
@@ -46,9 +48,10 @@ def et_date(iso: str) -> str:
     return f"{d}. {MONTHS[m - 1]}"
 
 
-def recipients(settings: dict) -> list[str]:
+def recipients(settings: dict, paying: list[str] | None = None) -> list[str]:
+    """Maksvad Stripe'i tellijad + EMAIL_TO (või settings email.to), ilma kordusteta."""
     env = os.environ.get("EMAIL_TO", "")
-    raw = env.split(",") if env.strip() else settings.get("email", {}).get("to", [])
+    raw = list(paying or []) + (env.split(",") if env.strip() else settings.get("email", {}).get("to", []))
     seen, out = set(), []
     for r in raw:
         r = r.strip()
@@ -107,12 +110,18 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
         intro = (f"Siin on sinu tasuta Carpiku demo: {len(cars)} tänast autot Euroopast, mis peaksid Eestis "
                  "kasumit tooma. Hinnad on päris kuulutustest; omahind sisaldab transporti ja Eesti "
                  "registreerimistasu. Kliendid saavad sellise nimekirja igal hommikul.")
-        sub = m.get("subscribe_url", "")
-        more = ('<p style="font-size:15px;line-height:1.5;margin:20px 0"><b>Tahad sellist nimekirja igal hommikul?</b>'
-                '<br>Vasta sellele kirjale ja räägime.</p>' + (btn.format(html.escape(sub), "Telli igahommikune nimekiri")
-                                                              if sub else ""))
+        sub = subscribe_url(settings)
+        if sub:
+            more = ('<p style="font-size:15px;line-height:1.5;margin:20px 0 8px"><b>Tahad sellist nimekirja igal hommikul?</b>'
+                    '<br>Telli Carpik: kuni 10 autot iga hommik kell 7 sinu postkasti. 99 € kuus, '
+                    'saad igal ajal lõpetada.</p>' + btn.format(html.escape(sub), "Telli 99 € kuus →")
+                    + '<p style="font-size:13px;color:#666;margin:0 0 20px">Küsimusi? Vasta sellele kirjale.</p>')
+            tail = f"Tahad sellist nimekirja igal hommikul? Telli 99 € kuus: {sub}"
+        else:
+            more = ('<p style="font-size:15px;line-height:1.5;margin:20px 0"><b>Tahad sellist nimekirja igal hommikul?</b>'
+                    '<br>Vasta sellele kirjale ja räägime.</p>')
+            tail = "Tahad sellist nimekirja igal hommikul? Vasta sellele kirjale."
         foot = "Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel. Kontrolli autot enne ostu."
-        tail = "Tahad sellist nimekirja igal hommikul? Vasta sellele kirjale."
     else:
         title = f"Carpik · {day}"
         subject = (f"Carpik {day}: {len(cars)} autot, parim kasum ~{eur(best)}" if cars
@@ -123,7 +132,7 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
         full = m.get("report_url", "")
         more = btn.format(html.escape(full), "Vaata kogu nimekirja") if full else ""
         foot = ("Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel. Kontrolli autot enne ostu. "
-                "Kui sa ei soovi neid kirju, vasta sellele kirjale sõnaga „stopp“.")
+                "Tellimuse lõpetamiseks vasta sellele kirjale sõnaga „stopp“.")
         tail = f"Kogu nimekiri: {full}" if full else ""
     body = "".join(_car_html(i, c) for i, c in enumerate(cars, 1))
     page = f"""<!DOCTYPE html><html><body style="margin:0;background:#f6f6f6">
@@ -141,6 +150,22 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
     if tail:
         lines.append(tail)
     return subject, page, "\n".join(lines)
+
+
+def subscribe_url(settings: dict) -> str:
+    """Stripe'i maksmise link; kui seda pole, email.subscribe_url."""
+    return (settings.get("stripe", {}).get("payment_link_url") or settings.get("email", {}).get("subscribe_url") or "")
+
+
+def paying_customers() -> list[str]:
+    """Aktiivse Stripe'i tellimusega klientide aadressid. Ilma võtmeta tühi nimekiri."""
+    key = os.environ.get("STRIPE_API_KEY")
+    if not key:
+        log.info("STRIPE_API_KEY puudub, Stripe'i tellijaid ei loe")
+        return []
+    emails = stripe_billing.active_emails(key)
+    log.info("Aktiivseid Stripe'i tellijaid: %d", len(emails))
+    return emails
 
 
 def send(key: str, sender: str, to: str, subject: str, page: str, text: str, idem: str,
@@ -210,7 +235,15 @@ def main(argv=None) -> int:
         return 0
     if a.demo:
         return send_demo(key, a.demo.strip(), a.sent, m, subject, page, text)
-    to = recipients(settings)
+    try:
+        paying = paying_customers()
+    except stripe_billing.StripeError as e:
+        # Stripe ei vasta: maksvatele ei saa kirja saata. Saadame ainult EMAIL_TO-le ja märgime töö vigaseks.
+        log.error("Ei saanud Stripe'ist tellijaid lugeda: %s", e)
+        paying, stripe_failed = [], True
+    else:
+        stripe_failed = False
+    to = recipients(settings, paying)
     day = (report.get("stats", {}).get("date") or "")[:10]
     failed = 0
     for r in to:
@@ -221,7 +254,7 @@ def main(argv=None) -> int:
         except urllib.error.HTTPError as e:
             failed += 1
             log.error("Ei saanud saata (%s): %s", e.code, e.read()[:300].decode(errors="replace"))
-    return 1 if failed and failed == len(to) else 0
+    return 1 if stripe_failed or (failed and failed == len(to)) else 0
 
 
 if __name__ == "__main__":

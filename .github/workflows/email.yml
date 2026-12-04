@@ -1,5 +1,6 @@
 # Iga hommik e-kiri tänase ostunimekirjaga (Resend). Apify't ei kutsu (kulu 0).
-# Vajab secretit RESEND_API_KEY. Saajad: secret EMAIL_TO (komaga eraldatud), muidu settings.yaml email.to.
+# Vajab secretit RESEND_API_KEY. Saajad: aktiivse Stripe'i tellimusega kliendid (STRIPE_API_KEY)
+# + secret EMAIL_TO (komaga eraldatud), muidu settings.yaml email.to.
 name: email-daily
 
 on:
@@ -21,6 +22,7 @@ jobs:
     env:
       RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
       EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}   # maksvad tellijad loetakse Stripe'ist
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

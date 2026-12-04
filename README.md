@@ -118,3 +118,14 @@ marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, 
   ainult videosse, repos seda ei hoita. Foto kuulub müüjale: enne reklaamina kasutamist kaalu õigusi.
   Kui kuulutusel fotot pole või see ei tule alla, jäetakse auto vahele ja võetakse järgmine. Ilma päris fotota videot ei tehta.
 - Kohalikult: `pip install playwright && python -m playwright install chromium`, vaja ka `ffmpeg`.
+
+## Maksed (Stripe)
+
+- Toode „Carpik – igahommikune ostunimekiri“, 99 € kuus. Maksmise link: https://buy.stripe.com/4gM8wO0Lh7cdfZ27Q63Ru00
+  (pärast makset suunab aadressile https://carpik.eu/?tellitud=1).
+- Link on demo e-kirja lõpus („Tahad sellist nimekirja igal hommikul?“) ja carpik.eu hinnaplokis.
+- Igahommikune kiri läheb ainult aktiivse Stripe'i tellimusega klientidele (+ secret `EMAIL_TO`, nt Jörgeni koopia).
+  Aadressid loetakse igal hommikul Stripe'ist; repos neid ei hoita.
+- Secret `STRIPE_API_KEY`: piiratud live-võti. Vajab õigusi Products, Prices, Payment Links (write) ning
+  Subscriptions ja Customers (read).
+- `stripe-setup` workflow (käsitsi käivitatav) leiab või loob toote, hinna ja lingi ning näitab aktiivsete tellijate arvu.
