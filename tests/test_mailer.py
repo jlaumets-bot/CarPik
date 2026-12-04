@@ -51,3 +51,24 @@ def test_skips_empty_and_without_key(tmp_path, monkeypatch):
     rep.write_text(json.dumps(REPORT), encoding="utf-8")
     monkeypatch.delenv("RESEND_API_KEY")
     assert mailer.main(["--report", str(rep)]) == 0
+
+
+def test_demo_has_max_5_cars_and_offer():
+    rep = {**REPORT, "cars": [dict(CAR, url=f"https://x/{i}") for i in range(8)]}
+    subject, page, text = mailer.build(rep, config.load_settings(), demo=True)
+    assert subject.startswith("Carpik demo: 5 autot")
+    assert page.count("Ava kuulutus") == 5 and "igal hommikul" in page
+    assert "stopp" not in page
+
+
+def test_demo_only_once_per_address(tmp_path, monkeypatch):
+    rep = tmp_path / "r.json"
+    rep.write_text(json.dumps(REPORT), encoding="utf-8")
+    sent = tmp_path / "sent.txt"
+    calls = []
+    monkeypatch.setenv("RESEND_API_KEY", "k")
+    monkeypatch.setattr(mailer, "send", lambda *a, **k: calls.append(a) or {"id": "1"})
+    for addr in ["Uus@Firma.ee", "uus@firma.ee "]:
+        assert mailer.main(["--report", str(rep), "--demo", addr, "--sent", str(sent)]) == 0
+    assert len(calls) == 1 and calls[0][2] == "Uus@Firma.ee"
+    assert "uus@firma.ee" not in sent.read_text()          # ainult räsi, mitte aadress

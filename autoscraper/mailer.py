@@ -2,8 +2,11 @@
 
   python -m autoscraper.mailer                    # saadab site/report.json põhjal
   python -m autoscraper.mailer --dry out.html     # ainult kirjutab kirja faili, ei saada
+  python -m autoscraper.mailer --demo nimi@firma.ee --sent demo_saadetud.txt   # ühekordne tasuta demo (5 autot)
 
+Igahommikune kiri (kuni 10 autot) läheb ainult MAKSVATELE klientidele.
 Saajad: GitHubi secret EMAIL_TO (komaga eraldatud). Kui see puudub, settings.yaml email.to.
+Demo: üks kord aadressi kohta, ainult 5 autot. --sent failis on aadresside räsid (sha256), mitte aadressid.
 Iga saaja saab eraldi kirja, nii et keegi ei näe teiste aadresse.
 Käivitub ainult siis, kui secret RESEND_API_KEY on olemas.
 Resend API: POST https://api.resend.com/emails (https://resend.com/docs/api-reference/emails/send-email).
@@ -11,6 +14,7 @@ Resend API: POST https://api.resend.com/emails (https://resend.com/docs/api-refe
 from __future__ import annotations
 
 import argparse
+import hashlib
 import html
 import json
 import logging
@@ -89,36 +93,53 @@ def _car_html(i: int, c: dict) -> str:
 </div>"""
 
 
-def build(report: dict, settings: dict) -> tuple[str, str, str]:
-    """Tagastab (teema, html, tekst)."""
+def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, str]:
+    """Tagastab (teema, html, tekst). demo=True: ühekordne tasuta näidiskiri vähemate autodega."""
     m = settings.get("email", {})
-    cars = report.get("cars", [])[: m.get("max_cars", 10)]
+    cars = report.get("cars", [])[: m.get("demo_cars", 5) if demo else m.get("max_cars", 10)]
     day = et_date(report.get("stats", {}).get("date") or report.get("generated", "")[:10])
-    full = m.get("report_url", "")
     best = cars[0]["profit"] if cars else 0
-    subject = (f"Carpik {day}: {len(cars)} autot, parim kasum ~{eur(best)}" if cars
-               else f"Carpik {day}: täna uusi kasumlikke autosid pole")
-    intro = ("Tänased autod Euroopast, mis peaksid Eestis kasumit tooma. Kõik hinnad on päris kuulutustest; "
-             "omahind sisaldab transporti ja Eesti registreerimistasu.") if cars else \
-            "Täna ei leidnud me ühtegi autot, mis annaks piisavalt kasumit. Homme vaatame uuesti."
+    btn = ('<p style="margin:20px 0"><a href="{}" style="background:#0b5cff;color:#fff;padding:10px 16px;'
+           'border-radius:6px;text-decoration:none">{}</a></p>')
+    if demo:
+        title = f"Carpik demo · {day}"
+        subject = f"Carpik demo: {len(cars)} autot Euroopast, parim kasum ~{eur(best)}"
+        intro = (f"Siin on sinu tasuta Carpiku demo: {len(cars)} tänast autot Euroopast, mis peaksid Eestis "
+                 "kasumit tooma. Hinnad on päris kuulutustest; omahind sisaldab transporti ja Eesti "
+                 "registreerimistasu. Kliendid saavad sellise nimekirja igal hommikul.")
+        sub = m.get("subscribe_url", "")
+        more = ('<p style="font-size:15px;line-height:1.5;margin:20px 0"><b>Tahad sellist nimekirja igal hommikul?</b>'
+                '<br>Vasta sellele kirjale ja räägime.</p>' + (btn.format(html.escape(sub), "Telli igahommikune nimekiri")
+                                                              if sub else ""))
+        foot = "Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel. Kontrolli autot enne ostu."
+        tail = "Tahad sellist nimekirja igal hommikul? Vasta sellele kirjale."
+    else:
+        title = f"Carpik · {day}"
+        subject = (f"Carpik {day}: {len(cars)} autot, parim kasum ~{eur(best)}" if cars
+                   else f"Carpik {day}: täna uusi kasumlikke autosid pole")
+        intro = ("Tänased autod Euroopast, mis peaksid Eestis kasumit tooma. Kõik hinnad on päris kuulutustest; "
+                 "omahind sisaldab transporti ja Eesti registreerimistasu.") if cars else \
+                "Täna ei leidnud me ühtegi autot, mis annaks piisavalt kasumit. Homme vaatame uuesti."
+        full = m.get("report_url", "")
+        more = btn.format(html.escape(full), "Vaata kogu nimekirja") if full else ""
+        foot = ("Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel. Kontrolli autot enne ostu. "
+                "Kui sa ei soovi neid kirju, vasta sellele kirjale sõnaga „stopp“.")
+        tail = f"Kogu nimekiri: {full}" if full else ""
     body = "".join(_car_html(i, c) for i, c in enumerate(cars, 1))
-    more = (f'<p style="margin:20px 0"><a href="{html.escape(full)}" style="background:#0b5cff;color:#fff;'
-            f'padding:10px 16px;border-radius:6px;text-decoration:none">Vaata kogu nimekirja</a></p>') if full else ""
     page = f"""<!DOCTYPE html><html><body style="margin:0;background:#f6f6f6">
 <div style="max-width:600px;margin:0 auto;background:#fff;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111">
-  <div style="font-size:22px;font-weight:700">Carpik · {day}</div>
+  <div style="font-size:22px;font-weight:700">{title}</div>
   <p style="color:#444;font-size:14px;line-height:1.5">{intro}</p>
   {body}{more}
-  <p style="color:#888;font-size:12px;line-height:1.5">Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel.
-  Kontrolli autot enne ostu. Kui sa ei soovi neid kirju, vasta sellele kirjale sõnaga „stopp“.</p>
+  <p style="color:#888;font-size:12px;line-height:1.5">{foot}</p>
 </div></body></html>"""
-    lines = [f"Carpik · {day}", "", intro, ""]
+    lines = [title, "", intro, ""]
     for i, c in enumerate(cars, 1):
         lines += [f"{i}. {c['make']} {c['model']} {c['year']}, {c['km']} km, {COUNTRY.get(c['src']['c'], c['src']['c'])}",
                   f"   Ost {eur(c['buy'])} · omahind Eestis {eur(c['landed'])} · müük {eur(c['sale'])} · kasum ~{eur(c['profit'])}",
                   f"   {c.get('url') or ''}", ""]
-    if full:
-        lines.append(f"Kogu nimekiri: {full}")
+    if tail:
+        lines.append(tail)
     return subject, page, "\n".join(lines)
 
 
@@ -134,10 +155,39 @@ def send(key: str, sender: str, to: str, subject: str, page: str, text: str, ide
         return json.loads(r.read() or b"{}")
 
 
+def addr_hash(addr: str) -> str:
+    return hashlib.sha256(addr.strip().lower().encode()).hexdigest()
+
+
+def send_demo(key: str, addr: str, sent: Path | None, m: dict, subject: str, page: str, text: str) -> int:
+    """Üks tasuta demo aadressi kohta. Tagastab 0 (saadetud või juba saadetud) või 1 (viga)."""
+    if "@" not in addr:
+        log.error("Vigane aadress")
+        return 1
+    h = addr_hash(addr)
+    done = set(sent.read_text().split()) if sent and sent.exists() else set()
+    if h in done:
+        log.info("Sellele aadressile on demo juba saadetud, teist korda ei saada")
+        return 0
+    try:
+        res = send(key, m.get("from", "Carpik <hommik@carpik.eu>"), addr, subject, page, text,
+                   f"carpik-demo-{h[:32]}", m.get("reply_to"))
+    except urllib.error.HTTPError as e:
+        log.error("Ei saanud saata (%s): %s", e.code, e.read()[:300].decode(errors="replace"))
+        return 1
+    if sent:
+        with sent.open("a") as f:
+            f.write(h + "\n")
+    log.info("Demo saadetud (%s)", res.get("id"))
+    return 0
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--report", type=Path, default=config.ROOT / "site" / "report.json")
     ap.add_argument("--dry", type=Path, help="kirjuta kiri sellesse faili, ära saada")
+    ap.add_argument("--demo", metavar="AADRESS", help="ühekordne tasuta demo sellele aadressile (5 autot)")
+    ap.add_argument("--sent", type=Path, help="demo: fail juba saadetud demode räsidega (sama aadress ei saa 2. korda)")
     a = ap.parse_args(argv)
     logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
     settings = config.load_settings()
@@ -145,7 +195,7 @@ def main(argv=None) -> int:
         log.info("Ostunimekirja pole (%s), jätan vahele", a.report)
         return 0
     report = json.loads(a.report.read_text(encoding="utf-8"))
-    subject, page, text = build(report, settings)
+    subject, page, text = build(report, settings, demo=bool(a.demo))
     if a.dry:
         a.dry.write_text(page, encoding="utf-8")
         log.info("Teema: %s -> %s", subject, a.dry)
@@ -158,6 +208,8 @@ def main(argv=None) -> int:
     if not key:
         log.info("RESEND_API_KEY puudub, jätan vahele")
         return 0
+    if a.demo:
+        return send_demo(key, a.demo.strip(), a.sent, m, subject, page, text)
     to = recipients(settings)
     day = (report.get("stats", {}).get("date") or "")[:10]
     failed = 0
