@@ -165,7 +165,8 @@ def caption(clip: Clip) -> str:
         f"Puhaskasum: ~{eur(clip.profit)}",
         "",
         "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal. Vaata auto enne ostu üle.",
-        "Carpik: iga hommik kell 7:00 autod Euroopast, mis toovad Eestis kasumit. Alates 99 € kuus. Link profiilis.",
+        "Carpik on autokaupmeestele: iga hommik kell 7:00 ostunimekiri EL-i autodest, mida Eestis kasumiga edasi müüa. Kulud ja Eesti maksud on arvestatud. Carpik ise autosid ei müü.",
+        "Alates 99 € kuus. Link profiilis.",
         "",
         "#autod #autoäri #autoimport #kasutatudautod #eesti #carpik",
     ]
