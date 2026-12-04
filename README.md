@@ -102,14 +102,14 @@ Armatuurlaud on `site/index.html` (Carpiki prototüüp, mis loeb `site/report.js
 
 ## TikToki igapäevane video
 
-`python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) 1 auto ja teeb sellest
+`python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) kuni 8 autot (`tiktok.count`) ja teeb igast
 29-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
 Video stseenid: Carpiku sõnum ("Iga hommik: autod Euroopast, mis toovad Eestis kasumit"), tänane auto ja
 marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks),
 3. müügihind auto24 võrdluste põhjal, 4. puhaskasum, kutse (alates 99 € kuus, link profiilis).
 
-- Töövoog `tiktok-daily` teeb iga päev kell 7:00 ühe video viimasest ostunimekirjast (Apify kulu 0) ja paneb selle harusse `tiktok-videod` (viimased 7 päeva). Sama autot ei näidata kaks korda (`kasutatud.txt`).
-- **Postitamine on käsitsi.** Vaata video üle, siis postita. Kood ise midagi ei postita.
+- Töövoog `tiktok-daily` teeb iga päev kell 7:00 kuni 8 videot viimasest ostunimekirjast (Apify kulu 0) ja paneb selle harusse `tiktok-videod` (viimased 7 päeva). Sama autot ei näidata kaks korda (`kasutatud.txt`).
+- **Postitamine on automaatne** (Jörgeni otsus 04.12.2026). Zernio ajastab videod avalikult kellaaegadele `tiktok.post_times` (Tallinna aeg, 8:00–22:00 iga 2 h). Zernio limiit on 15 videot konto kohta 24 h jooksul.
 - Kasumi juures on märge "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal". Avariilisi autosid videosse ei valita.
 - Käsitsi valik: `python -m autoscraper tiktok --ids <id1>,<id2> [--report tee/report.json]`.
 - `settings.yaml` → `tiktok.hold_back_top_n`: mitu parimat autot videotest välja jätta, et maksvatel
