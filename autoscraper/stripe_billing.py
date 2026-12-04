@@ -12,6 +12,7 @@ from __future__ import annotations
 import json
 import logging
 import os
+import re
 import sys
 import urllib.error
 import urllib.parse
@@ -62,7 +63,8 @@ def call(key: str, method: str, path: str, params: dict | None = None, idem: str
             return json.loads(r.read())
     except urllib.error.HTTPError as e:
         err = json.loads(e.read() or b"{}").get("error", {})
-        raise StripeError(f"Stripe {e.code} {path}: {err.get('message', '')}") from None
+        msg = re.sub(r"\b(rk|sk|pk)_(live|test)_\S+", r"\1_\2_***", err.get("message", ""))   # võtit ei logi
+        raise StripeError(f"Stripe {e.code} {path}: {msg}") from None
 
 
 def _list(key: str, path: str, params: dict | None = None):

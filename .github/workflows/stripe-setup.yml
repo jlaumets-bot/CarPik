@@ -4,9 +4,6 @@ name: stripe-setup
 
 on:
   workflow_dispatch:
-  push:
-    branches: [claude/project-thread-u31bdg]
-    paths: [.github/workflows/stripe-setup.yml]
 
 permissions:
   contents: read

@@ -93,7 +93,8 @@ tiktok:
 # Hommikune e-kiri ostunimekirjaga (python -m autoscraper.mailer), saadab Resend.
 # Igahommikune kiri (max_cars autot) läheb AINULT MAKSVATELE klientidele.
 # Demo küsija saab ühe korra tasuta kirja demo_cars autoga (--demo).
-# Maksvad kliendid: GitHubi secret EMAIL_TO (komaga eraldatud), muidu see "to" nimekiri.
+# Maksvad kliendid: aktiivse Stripe'i tellimusega kliendid (loetakse Stripe'ist) + secret EMAIL_TO
+# (komaga eraldatud; Jörgeni koopia või arvega maksjad), muidu see "to" nimekiri.
 # Päris kliente lisa ainult Jörgeni loal ja secretisse, mitte siia (repo on avalik).
 email:
   from: "Carpik <hommik@carpik.eu>"
@@ -101,7 +102,7 @@ email:
   to: [trycarpik@gmail.com]
   max_cars: 10
   demo_cars: 5                       # tasuta demo: ainult 5 autot, üks kord aadressi kohta
-  subscribe_url: https://carpik.eu
+  subscribe_url: https://carpik.eu   # varulink, kui stripe.payment_link_url puudub
   send_when_empty: false             # kui täna autosid pole, kirja ei saadeta
   report_url: https://jlaumets-bot.github.io/CarPik/
 
@@ -115,4 +116,4 @@ stripe:
   currency: eur
   interval: month
   success_url: https://carpik.eu/?tellitud=1
-  payment_link_url: ""          # täidetakse pärast setup'i
+  payment_link_url: https://buy.stripe.com/4gM8wO0Lh7cdfZ27Q63Ru00   # loodud 2026-12-04 (plink_1UivreBCEW6BfrOq3DaMdGHj)
