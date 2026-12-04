@@ -16,4 +16,4 @@ jobs:
       - name: Zernio TikToki konto olemas
         run: |
           test -n "$ZERNIO_API_KEY" || { echo "::error::secret puudub"; exit 1; }
-          python -c "from autoscraper import zernio, os; import os as o; print('TikToki konto leitud:', bool(zernio.tiktok_account(o.environ['ZERNIO_API_KEY'])))"
+          python -c "import os; from autoscraper import zernio; zernio.tiktok_account(os.environ['ZERNIO_API_KEY']); print('TikToki konto leitud')"
