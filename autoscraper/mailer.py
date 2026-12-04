@@ -1,0 +1,176 @@
+"""Saadab hommikul tänase ostunimekirja e-kirjaga (Resend).
+
+  python -m autoscraper.mailer                    # saadab site/report.json põhjal
+  python -m autoscraper.mailer --dry out.html     # ainult kirjutab kirja faili, ei saada
+
+Saajad: GitHubi secret EMAIL_TO (komaga eraldatud). Kui see puudub, settings.yaml email.to.
+Iga saaja saab eraldi kirja, nii et keegi ei näe teiste aadresse.
+Käivitub ainult siis, kui secret RESEND_API_KEY on olemas.
+Resend API: POST https://api.resend.com/emails (https://resend.com/docs/api-reference/emails/send-email).
+"""
+from __future__ import annotations
+
+import argparse
+import html
+import json
+import logging
+import os
+import sys
+import urllib.error
+import urllib.request
+from pathlib import Path
+
+from . import config
+
+API = "https://api.resend.com/emails"
+log = logging.getLogger(__name__)
+
+COUNTRY = {"DE": "Saksamaa", "SE": "Rootsi", "DK": "Taani", "FI": "Soome", "NL": "Holland", "BE": "Belgia",
+           "AT": "Austria", "FR": "Prantsusmaa", "IT": "Itaalia", "ES": "Hispaania", "LU": "Luksemburg"}
+FUEL = {"Petrol": "bensiin", "Diesel": "diisel", "Hybrid": "hübriid", "Plug-in": "pistikhübriid",
+        "Electric": "elekter", "LPG": "gaas", "CNG": "gaas", "Other": ""}
+MONTHS = ["jaanuar", "veebruar", "märts", "aprill", "mai", "juuni", "juuli", "august", "september",
+          "oktoober", "november", "detsember"]
+
+
+def eur(x) -> str:
+    return f"{round(x or 0):,}".replace(",", " ") + " €"
+
+
+def et_date(iso: str) -> str:
+    y, m, d = (int(p) for p in iso[:10].split("-"))
+    return f"{d}. {MONTHS[m - 1]}"
+
+
+def recipients(settings: dict) -> list[str]:
+    env = os.environ.get("EMAIL_TO", "")
+    raw = env.split(",") if env.strip() else settings.get("email", {}).get("to", [])
+    seen, out = set(), []
+    for r in raw:
+        r = r.strip()
+        if r and "@" in r and r.lower() not in seen:
+            seen.add(r.lower())
+            out.append(r)
+    return out
+
+
+def _car_html(i: int, c: dict) -> str:
+    e = html.escape
+    title = f"{c['make']} {c['model']} · {c['year']}"
+    sub = " · ".join(x for x in [f"{eur(c['km']).replace(' €', '')} km", FUEL.get(c.get("fuel"), ""),
+                                 COUNTRY.get(c["src"]["c"], c["src"]["c"]), c["src"].get("site", "")] if x)
+    img = (f'<img src="{e(c["img"])}" width="560" alt="" style="width:100%;max-width:560px;height:auto;'
+           f'border-radius:8px;display:block;margin:0 0 10px">') if c.get("img") else ""
+    tax_note = " (hinnang)" if c.get("estimated") else ""
+    vat = "käibemaks maha arvatav" if c.get("vat") else "kasuminormi erikord"
+    rows = [
+        ("Ostuhind", eur(c["buy"])),
+        ("Transport Tallinnasse", eur(c["transport"])),
+        (f"Registreerimistasu{tax_note}", eur(c["reg"])),
+        ("Aastamaks laos olles", eur(c["tax"])),
+        ("Ettevalmistus + riskivaru", eur(c["prep"] + c["risk"])),
+        ("Omahind Eestis kokku", eur(c["landed"])),
+        (f"Müügihind Eestis ({c['comps']} sarnast auto24-s)", eur(c["sale"])),
+        (f"Käibemaks ({vat})", "−" + eur(c["vatCost"])),
+    ]
+    table = "".join(
+        f'<tr><td style="padding:3px 0;color:#555">{e(k)}</td><td style="padding:3px 0;text-align:right">{v}</td></tr>'
+        for k, v in rows)
+    link = (f'<a href="{e(c["url"])}" style="color:#0b5cff">Ava kuulutus →</a>') if c.get("url") else ""
+    return f"""
+<div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin:0 0 16px">
+  {img}
+  <div style="font-size:17px;font-weight:600">{i}. {e(title)}</div>
+  <div style="color:#666;font-size:13px;margin:2px 0 10px">{e(sub)}</div>
+  <div style="font-size:20px;font-weight:700;color:#0a8a3a;margin:0 0 8px">Kasum ~{eur(c['profit'])}
+    <span style="font-size:13px;font-weight:400;color:#666">({round(c['margin'] * 100)}%)</span></div>
+  <table style="width:100%;font-size:13px;border-collapse:collapse">{table}</table>
+  <div style="margin-top:10px;font-size:14px">{link}</div>
+</div>"""
+
+
+def build(report: dict, settings: dict) -> tuple[str, str, str]:
+    """Tagastab (teema, html, tekst)."""
+    m = settings.get("email", {})
+    cars = report.get("cars", [])[: m.get("max_cars", 10)]
+    day = et_date(report.get("stats", {}).get("date") or report.get("generated", "")[:10])
+    full = m.get("report_url", "")
+    best = cars[0]["profit"] if cars else 0
+    subject = (f"Carpik {day}: {len(cars)} autot, parim kasum ~{eur(best)}" if cars
+               else f"Carpik {day}: täna uusi kasumlikke autosid pole")
+    intro = ("Tänased autod Euroopast, mis peaksid Eestis kasumit tooma. Kõik hinnad on päris kuulutustest; "
+             "omahind sisaldab transporti ja Eesti registreerimistasu.") if cars else \
+            "Täna ei leidnud me ühtegi autot, mis annaks piisavalt kasumit. Homme vaatame uuesti."
+    body = "".join(_car_html(i, c) for i, c in enumerate(cars, 1))
+    more = (f'<p style="margin:20px 0"><a href="{html.escape(full)}" style="background:#0b5cff;color:#fff;'
+            f'padding:10px 16px;border-radius:6px;text-decoration:none">Vaata kogu nimekirja</a></p>') if full else ""
+    page = f"""<!DOCTYPE html><html><body style="margin:0;background:#f6f6f6">
+<div style="max-width:600px;margin:0 auto;background:#fff;padding:24px;font-family:-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111">
+  <div style="font-size:22px;font-weight:700">Carpik · {day}</div>
+  <p style="color:#444;font-size:14px;line-height:1.5">{intro}</p>
+  {body}{more}
+  <p style="color:#888;font-size:12px;line-height:1.5">Kasum on hinnang: müügihind põhineb sarnastel auto24 kuulutustel.
+  Kontrolli autot enne ostu. Kui sa ei soovi neid kirju, vasta sellele kirjale sõnaga „stopp“.</p>
+</div></body></html>"""
+    lines = [f"Carpik · {day}", "", intro, ""]
+    for i, c in enumerate(cars, 1):
+        lines += [f"{i}. {c['make']} {c['model']} {c['year']}, {c['km']} km, {COUNTRY.get(c['src']['c'], c['src']['c'])}",
+                  f"   Ost {eur(c['buy'])} · omahind Eestis {eur(c['landed'])} · müük {eur(c['sale'])} · kasum ~{eur(c['profit'])}",
+                  f"   {c.get('url') or ''}", ""]
+    if full:
+        lines.append(f"Kogu nimekiri: {full}")
+    return subject, page, "\n".join(lines)
+
+
+def send(key: str, sender: str, to: str, subject: str, page: str, text: str, idem: str,
+         reply_to: str | None = None) -> dict:
+    body = {"from": sender, "to": [to], "subject": subject, "html": page, "text": text}
+    if reply_to:
+        body["reply_to"] = reply_to
+    req = urllib.request.Request(API, method="POST", data=json.dumps(body).encode(),
+                                 headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json",
+                                          "Idempotency-Key": idem, "User-Agent": "carpik-mailer"})
+    with urllib.request.urlopen(req, timeout=60) as r:
+        return json.loads(r.read() or b"{}")
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--report", type=Path, default=config.ROOT / "site" / "report.json")
+    ap.add_argument("--dry", type=Path, help="kirjuta kiri sellesse faili, ära saada")
+    a = ap.parse_args(argv)
+    logging.basicConfig(level=logging.INFO, format="%(levelname)s %(message)s")
+    settings = config.load_settings()
+    if not a.report.exists():
+        log.info("Ostunimekirja pole (%s), jätan vahele", a.report)
+        return 0
+    report = json.loads(a.report.read_text(encoding="utf-8"))
+    subject, page, text = build(report, settings)
+    if a.dry:
+        a.dry.write_text(page, encoding="utf-8")
+        log.info("Teema: %s -> %s", subject, a.dry)
+        return 0
+    m = settings.get("email", {})
+    if not report.get("cars") and not m.get("send_when_empty", False):
+        log.info("Täna autosid pole, kirja ei saada")
+        return 0
+    key = os.environ.get("RESEND_API_KEY")
+    if not key:
+        log.info("RESEND_API_KEY puudub, jätan vahele")
+        return 0
+    to = recipients(settings)
+    day = (report.get("stats", {}).get("date") or "")[:10]
+    failed = 0
+    for r in to:
+        try:
+            res = send(key, m.get("from", "Carpik <hommik@carpik.eu>"), r, subject, page, text,
+                       f"carpik-{day}-{r.lower()}", m.get("reply_to"))
+            log.info("Saadetud: %s (%s)", r.split("@")[0][:2] + "…@" + r.split("@")[-1], res.get("id"))
+        except urllib.error.HTTPError as e:
+            failed += 1
+            log.error("Ei saanud saata (%s): %s", e.code, e.read()[:300].decode(errors="replace"))
+    return 1 if failed and failed == len(to) else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

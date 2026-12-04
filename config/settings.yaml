@@ -89,3 +89,14 @@ tiktok:
   min_profit_eur: 800
   fps: 30
   listing_photos: true     # ainult päris kuulutuse fotoga autod; fotota auto jäetakse vahele. false = illustreeriv foto site/img-st
+
+# Hommikune e-kiri ostunimekirjaga (python -m autoscraper.mailer), saadab Resend.
+# Saajad: GitHubi secret EMAIL_TO (komaga eraldatud), muidu see "to" nimekiri.
+# Päris kliente lisa ainult Jörgeni loal ja secretisse, mitte siia (repo on avalik).
+email:
+  from: "Carpik <hommik@carpik.eu>"
+  reply_to: trycarpik@gmail.com      # vastused ja "stopp" tulevad siia
+  to: [trycarpik@gmail.com]
+  max_cars: 10
+  send_when_empty: false             # kui täna autosid pole, kirja ei saadeta
+  report_url: https://jlaumets-bot.github.io/CarPik/
