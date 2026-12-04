@@ -82,7 +82,7 @@ jobs:
           git -c user.name="carpik-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "TikTok $(date -u +%F)" || exit 0
           git push -q -f origin HEAD:tiktok-videod
 
-      - name: Saada TikToki mustanditesse (Zernio). Avalikuks teeb Jörgen ise TikTokis.
+      - name: Ajasta TikToki postitused (Zernio)
         if: env.ZERNIO_API_KEY != '' && !inputs.proov
         run: |
           python -m autoscraper.zernio --dir "$RUNNER_TEMP/out/$(date -u +%F)" \
