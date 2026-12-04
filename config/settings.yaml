@@ -113,7 +113,7 @@ email:
 # Võti: GitHubi secret STRIPE_API_KEY (piiratud live-võti). Tellijate aadresse ei hoita repos.
 stripe:
   product_name: "Carpik – igahommikune ostunimekiri"
-  product_description: "Iga hommik e-postile kuni 10 autot Euroopast, mis toovad Eestis kasumit, koos kõigi kuludega (transport, registreerimistasu, automaks)."
+  product_description: "Iga hommik e-postile kuni 10 EL-i autot, mis toovad Eestis kasumit, koos kõigi kuludega (transport, registreerimistasu, automaks)."
   price_nickname: "Start 99 €/kuu"
   amount_cents: 9900
   currency: eur
