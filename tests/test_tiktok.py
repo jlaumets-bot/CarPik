@@ -75,3 +75,38 @@ def test_run_records_used_ids(tmp_path, monkeypatch):
     made = tiktok.run(tmp_path, date(2026, 12, 4), 1, 0, 800, 30, report_path=rep, listing_photos=False, used_file=used)
     assert len(made) == 1 and "m1" in made[0].name
     assert used.read_text().split() == ["x0", "x1"]
+
+
+def test_only_cars_with_real_listing_photo(tmp_path, monkeypatch):
+    import json
+    from datetime import date
+    from autoscraper import tiktok
+    base = {"model": "A", "year": 2020, "km": 1, "fuel": "diesel", "src": {"c": "DE", "km": 1600}, "vat": False,
+            "buy": 10000, "buyGross": 10000, "transport": 900, "reg": 300, "tax": 100, "prep": 300, "risk": 300,
+            "vatCost": 500, "sale": 16000, "conf": "high"}
+    cars = [dict(base, id="nophoto", make="M0", profit=5000),
+            dict(base, id="broken", make="M1", profit=4000, img="https://x/broken.jpg"),
+            dict(base, id="ok", make="M2", profit=3000, img="https://x/good.jpg")]
+    rep = tmp_path / "r.json"
+    rep.write_text(json.dumps({"cars": cars, "stats": {}}))
+    used = tmp_path / "used.txt"
+    shown = []
+    monkeypatch.setattr(tiktok, "fetch_photo", lambda url, dest: "good" in url and (dest.write_bytes(b"j") or True))
+    monkeypatch.setattr(tiktok, "render", lambda clip, *a, **k: shown.append(clip.photo))
+    made = tiktok.run(tmp_path, date(2026, 12, 5), 1, 0, 800, 30, report_path=rep, used_file=used)
+    assert len(made) == 1 and made[0].name.startswith("1-m2")
+    assert shown[0].endswith("-foto.jpg")
+    assert used.read_text().split() == ["ok"]
+
+
+def test_no_video_when_no_listing_photo(tmp_path, monkeypatch):
+    import json
+    from datetime import date
+    from autoscraper import tiktok
+    cars = [{"id": "x", "make": "M", "model": "A", "year": 2020, "km": 1, "fuel": "diesel",
+             "src": {"c": "DE", "km": 1}, "vat": False, "buy": 1, "buyGross": 1, "transport": 1, "reg": 1, "tax": 1,
+             "prep": 1, "risk": 1, "vatCost": 1, "sale": 9000, "profit": 5000, "conf": "high"}]
+    rep = tmp_path / "r.json"
+    rep.write_text(json.dumps({"cars": cars, "stats": {}}))
+    monkeypatch.setattr(tiktok, "render", lambda *a, **k: (_ for _ in ()).throw(AssertionError("no render")))
+    assert tiktok.run(tmp_path, date(2026, 12, 5), 1, 0, 800, 30, report_path=rep) == []

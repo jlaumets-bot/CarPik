@@ -116,5 +116,5 @@ marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, 
   klientidel jääks eelis. Praegu 0 (kliente veel pole).
 - Foto: vaikimisi päris kuulutuse foto (`tiktok.listing_photos: true`). See laaditakse öise jooksu ajal alla
   ainult videosse, repos seda ei hoita. Foto kuulub müüjale: enne reklaamina kasutamist kaalu õigusi.
-  Kui fotot ei saa või seade on `false`, tuleb illustreeriv Wikimedia foto või marginimi suure tekstina.
+  Kui kuulutusel fotot pole või see ei tule alla, jäetakse auto vahele ja võetakse järgmine. Ilma päris fotota videot ei tehta.
 - Kohalikult: `pip install playwright && python -m playwright install chromium`, vaja ka `ffmpeg`.
