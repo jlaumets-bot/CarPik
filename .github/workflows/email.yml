@@ -7,6 +7,11 @@ on:
   schedule:
     - cron: "30 4 * * *"       # 04:30 UTC = 06:30 Tallinnas (talvel)
   workflow_dispatch:
+    inputs:
+      demo:
+        description: "Ühekordne tasuta demo (5 autot) sellele aadressile. Tühi = tavaline hommikukiri."
+        required: false
+        default: ""
 
 permissions:
   contents: read
@@ -44,5 +49,30 @@ jobs:
           python -m autoscraper report
 
       - name: Saada e-kiri
-        if: env.RESEND_API_KEY != ''
+        if: env.RESEND_API_KEY != '' && inputs.demo == ''
         run: python -m autoscraper.mailer
+
+      # Demo: üks kord aadressi kohta. Saadetud aadresside räsid (mitte aadressid) hoitakse cache'is.
+      - name: Juba saadetud demod
+        if: inputs.demo != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: data/demo_saadetud.txt
+          key: carpik-demo-sent-${{ github.run_id }}
+          restore-keys: carpik-demo-sent-
+
+      - name: Saada demo
+        if: env.RESEND_API_KEY != '' && inputs.demo != ''
+        env:
+          DEMO_TO: ${{ inputs.demo }}
+        run: |
+          echo "::add-mask::$DEMO_TO"
+          mkdir -p data && touch data/demo_saadetud.txt
+          python -m autoscraper.mailer --demo "$DEMO_TO" --sent data/demo_saadetud.txt
+
+      - name: Salvesta demode nimekiri
+        if: inputs.demo != ''
+        uses: actions/cache/save@v4
+        with:
+          path: data/demo_saadetud.txt
+          key: carpik-demo-sent-${{ github.run_id }}
