@@ -6,6 +6,11 @@ on:
   schedule:
     - cron: "0 5 * * *"        # 05:00 UTC = 07:00 Tallinnas (talvel)
   workflow_dispatch:
+    inputs:
+      proov:
+        description: "Proovijooks: tee video, aga ära salvesta harusse ega saada Zerniosse (laadi alla Actionsi artefaktina)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -57,7 +62,16 @@ jobs:
           python -m playwright install --with-deps chromium
           python -m autoscraper tiktok --used "$RUNNER_TEMP/out/kasutatud.txt"
 
+      - name: Proovijooksu video (artefakt)
+        if: inputs.proov
+        uses: actions/upload-artifact@v4
+        with:
+          name: tiktok-proov
+          path: tiktok/
+          if-no-files-found: warn
+
       - name: Salvesta harusse tiktok-videod
+        if: ${{ !inputs.proov }}
         run: |
           OUT="$RUNNER_TEMP/out"
           [ -d tiktok ] && cp -r tiktok/* "$OUT/" || true
@@ -68,8 +82,8 @@ jobs:
           git -c user.name="carpik-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "TikTok $(date -u +%F)" || exit 0
           git push -q -f origin HEAD:tiktok-videod
 
-      - name: Saada TikToki mustanditesse (Zernio). Avalikuks teeb Jörgen ise TikTokis.
-        if: env.ZERNIO_API_KEY != ''
+      - name: Ajasta TikToki postitused (Zernio)
+        if: env.ZERNIO_API_KEY != '' && !inputs.proov
         run: |
           python -m autoscraper.zernio --dir "$RUNNER_TEMP/out/$(date -u +%F)" \
             --raw-base "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/tiktok-videod"

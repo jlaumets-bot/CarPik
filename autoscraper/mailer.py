@@ -27,6 +27,7 @@ import urllib.request
 from pathlib import Path
 
 from . import config, stripe_billing
+from .normalize import photo_url
 
 API = "https://api.resend.com/emails"
 log = logging.getLogger(__name__)
@@ -66,7 +67,7 @@ def _car_html(i: int, c: dict) -> str:
     title = f"{c['make']} {c['model']} · {c['year']}"
     sub = " · ".join(x for x in [f"{eur(c['km']).replace(' €', '')} km", FUEL.get(c.get("fuel"), ""),
                                  COUNTRY.get(c["src"]["c"], c["src"]["c"]), c["src"].get("site", "")] if x)
-    img = (f'<img src="{e(c["img"])}" width="560" alt="" style="width:100%;max-width:560px;height:auto;'
+    img = (f'<img src="{e(photo_url(c["img"]))}" width="560" alt="" style="width:100%;max-width:560px;height:auto;'
            f'border-radius:8px;display:block;margin:0 0 10px">') if c.get("img") else ""
     tax_note = " (hinnang)" if c.get("estimated") else ""
     vat = "käibemaks maha arvatav" if c.get("vat") else "kasuminormi erikord"

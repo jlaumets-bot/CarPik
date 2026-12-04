@@ -225,6 +225,8 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
 def fetch_photo(url: str, dest: Path) -> bool:
     """Laeb kuulutuse foto alla (ainult videosse, repos seda ei hoita)."""
     import urllib.request
+    from .normalize import photo_url
+    url = photo_url(url)
     try:
         req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=20) as r:
