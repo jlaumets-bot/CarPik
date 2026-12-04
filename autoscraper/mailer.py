@@ -107,8 +107,8 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
            'border-radius:6px;text-decoration:none">{}</a></p>')
     if demo:
         title = f"Carpik demo · {day}"
-        subject = f"Carpik demo: {len(cars)} autot Euroopast, parim kasum ~{eur(best)}"
-        intro = (f"Siin on sinu tasuta Carpiku demo: {len(cars)} tänast autot Euroopast, mis peaksid Eestis "
+        subject = f"Carpik demo: {len(cars)} EL-i autot, mida Eestis kasumiga edasi müüa"
+        intro = (f"Siin on sinu tasuta Carpiku demo: {len(cars)} tänast EL-i autot, mis peaksid Eestis "
                  "kasumit tooma. Hinnad on päris kuulutustest; omahind sisaldab transporti ja Eesti "
                  "registreerimistasu. Kliendid saavad sellise nimekirja igal hommikul.")
         sub = subscribe_url(settings)
@@ -127,7 +127,7 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
         title = f"Carpik · {day}"
         subject = (f"Carpik {day}: {len(cars)} autot, parim kasum ~{eur(best)}" if cars
                    else f"Carpik {day}: täna uusi kasumlikke autosid pole")
-        intro = ("Tänased autod Euroopast, mis peaksid Eestis kasumit tooma. Kõik hinnad on päris kuulutustest; "
+        intro = ("Tänased EL-i autod, mis peaksid Eestis kasumit tooma. Kõik hinnad on päris kuulutustest; "
                  "omahind sisaldab transporti ja Eesti registreerimistasu.") if cars else \
                 "Täna ei leidnud me ühtegi autot, mis annaks piisavalt kasumit. Homme vaatame uuesti."
         full = m.get("report_url", "")

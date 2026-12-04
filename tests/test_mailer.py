@@ -56,7 +56,7 @@ def test_skips_empty_and_without_key(tmp_path, monkeypatch):
 def test_demo_has_max_5_cars_and_offer():
     rep = {**REPORT, "cars": [dict(CAR, url=f"https://x/{i}") for i in range(8)]}
     subject, page, text = mailer.build(rep, config.load_settings(), demo=True)
-    assert subject.startswith("Carpik demo: 5 autot")
+    assert subject == "Carpik demo: 5 EL-i autot, mida Eestis kasumiga edasi müüa"
     assert page.count("Ava kuulutus") == 5 and "igal hommikul" in page
     assert "stopp" not in page
 
