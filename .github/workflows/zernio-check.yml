@@ -1,0 +1,19 @@
+# Ajutine kontroll: kas ZERNIO_API_KEY töötab ja TikToki konto on ühendatud. Ei postita midagi.
+name: zernio-check
+on:
+  push:
+    branches: [claude/project-thread-da4x0y]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    env:
+      ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Zernio TikToki konto olemas
+        run: |
+          test -n "$ZERNIO_API_KEY" || { echo "::error::secret puudub"; exit 1; }
+          python -c "from autoscraper import zernio, os; import os as o; print('TikToki konto leitud:', bool(zernio.tiktok_account(o.environ['ZERNIO_API_KEY'])))"
