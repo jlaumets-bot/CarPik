@@ -108,7 +108,7 @@ Video stseenid: Carpiku sõnum ("Iga hommik: autod Euroopast, mis toovad Eestis 
 marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks),
 3. müügihind auto24 võrdluste põhjal, 4. puhaskasum, kutse (alates 99 € kuus, link profiilis).
 
-- Igaöine töövoog teeb video automaatselt ja paneb selle GitHub Actionsi artefaktiks (`tiktok-…`, 7 päeva).
+- Töövoog `tiktok-daily` teeb iga päev kell 7:00 ühe video viimasest ostunimekirjast (Apify kulu 0) ja paneb selle harusse `tiktok-videod` (viimased 7 päeva). Sama autot ei näidata kaks korda (`kasutatud.txt`).
 - **Postitamine on käsitsi.** Vaata video üle, siis postita. Kood ise midagi ei postita.
 - Kasumi juures on märge "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal". Avariilisi autosid videosse ei valita.
 - Käsitsi valik: `python -m autoscraper tiktok --ids <id1>,<id2> [--report tee/report.json]`.
