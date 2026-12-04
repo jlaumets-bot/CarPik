@@ -12,10 +12,6 @@ on:
         description: "Ühekordne tasuta demo (5 autot) sellele aadressile. Tühi = tavaline hommikukiri."
         required: false
         default: ""
-      check_ids:
-        description: "AJUTINE: Resendi kirjade id-d (tühikuga), mille kohaletoimetamist kontrollida"
-        required: false
-        default: ""
 
 permissions:
   contents: read
@@ -33,18 +29,6 @@ jobs:
       EMAIL_TO: ${{ secrets.EMAIL_TO }}
       STRIPE_API_KEY: ${{ secrets.STRIPE_API_KEY }}   # maksvad tellijad loetakse Stripe'ist
     steps:
-      - name: AJUTINE kohaletoimetamise kontroll
-        if: inputs.check_ids != ''
-        env:
-          IDS: ${{ inputs.check_ids }}
-        run: |
-          for id in $IDS; do
-            curl -s -H "Authorization: Bearer $RESEND_API_KEY" "https://api.resend.com/emails/$id" \
-              | python3 -c "import json,sys;d=json.load(sys.stdin);print(d.get('id'),d.get('last_event'),d.get('subject'),d.get('created_at'))"
-          done
-          curl -s -H "Authorization: Bearer $RESEND_API_KEY" https://api.resend.com/domains \
-            | python3 -c "import json,sys;[print(x.get('name'),x.get('status'),x.get('region')) for x in json.load(sys.stdin).get('data',[])]"
-          exit 1
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
