@@ -18,6 +18,8 @@ jobs:
   video:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    env:
+      ZERNIO_API_KEY: ${{ secrets.ZERNIO_API_KEY }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -65,3 +67,9 @@ jobs:
           git add -A
           git -c user.name="carpik-bot" -c user.email="actions@users.noreply.github.com" commit -q -m "TikTok $(date -u +%F)" || exit 0
           git push -q -f origin HEAD:tiktok-videod
+
+      - name: Saada TikToki mustanditesse (Zernio). Avalikuks teeb Jörgen ise TikTokis.
+        if: env.ZERNIO_API_KEY != ''
+        run: |
+          python -m autoscraper.zernio --dir "$RUNNER_TEMP/out/$(date -u +%F)" \
+            --raw-base "https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/tiktok-videod"
