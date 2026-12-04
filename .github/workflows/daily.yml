@@ -4,7 +4,7 @@ name: daily-buy-list
 
 on:
   schedule:
-    - cron: "15 2 * * 1,4"      # ALGUS: esmaspäeval ja neljapäeval 02:15 UTC (04:15 Tallinnas). Iga öö: "15 2 * * *"
+    - cron: "15 2 * * *"        # iga öö 02:15 UTC (04:15 Tallinnas). Jörgeni OK 04.12.2026, hinnang 4–7 € kuus
   workflow_dispatch:
     inputs:
       force:
