@@ -132,7 +132,8 @@ def to_clip(card: dict) -> Clip:
     )
 
 
-def pick(cards: list[dict], count: int, skip_top: int, min_profit: int, exclude: set | None = None) -> list[dict]:
+def pick(cards: list[dict], count: int, skip_top: int, min_profit: int, exclude: set | None = None,
+         diverse: bool = True) -> list[dict]:
     """Jätab parimad `skip_top` maksvatele klientidele, eelistab kindlamaid hinnanguid ja eri marke.
     `exclude`: juba näidatud kuulutused."""
     ranked = sorted(cards, key=lambda c: c["profit"], reverse=True)[skip_top:]
@@ -141,7 +142,7 @@ def pick(cards: list[dict], count: int, skip_top: int, min_profit: int, exclude:
     ok = [c for c in ranked if c["profit"] >= min_profit and c.get("conf") in ("medium", "high")]
     out, makes = [], set()
     for c in ok + [c for c in ranked if c not in ok and c["profit"] >= min_profit]:
-        if c["make"] in makes:
+        if diverse and c["make"] in makes:
             continue
         out.append(c)
         makes.add(c["make"])
@@ -243,11 +244,15 @@ def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps
     report = json.loads((report_path or root / "site" / "report.json").read_text(encoding="utf-8"))
     if ids:   # käsitsi valitud kuulutused
         by_id = {c["id"]: c for c in report["cars"]}
-        chosen = [by_id[i] for i in ids if i in by_id]
+        candidates = [by_id[i] for i in ids if i in by_id]
+        count = len(candidates)
     else:
         used = set(used_file.read_text(encoding="utf-8").split()) if used_file and used_file.exists() else set()
-        chosen = pick(report["cars"], count, skip_top, min_profit, used)   # sama autot teist korda ei näita
-    if not chosen:
+        # sama autot teist korda ei näita; esmalt eri margid, siis ülejäänud varuks (kui fotot ei saa)
+        first = pick(report["cars"], 10**6, skip_top, min_profit, used)
+        candidates = first + [c for c in pick(report["cars"], 10**6, skip_top, min_profit, used, diverse=False)
+                              if c not in first]
+    if not candidates:
         log.warning("TikTok: sobivat autot pole (nimekirjas %d autot, %d parimat jäetakse välja)",
                     len(report["cars"]), skip_top)
         return []
@@ -257,23 +262,35 @@ def run(root: Path, today: date, count: int, skip_top: int, min_profit: int, fps
     stats = report.get("stats", {})
     out_dir = root / "tiktok" / today.isoformat()
     out_dir.mkdir(parents=True, exist_ok=True)
-    made = []
-    for n, card in enumerate(chosen, 1):
+    made, done = [], []
+    for card in candidates:
+        if len(made) >= count:
+            break
+        if listing_photos and not card.get("img"):
+            log.info("TikTok: %s jäetakse vahele, kuulutusel pole fotot", card["id"])
+            continue
         clip = to_clip(card)
         clip.scanned, clip.countries, clip.on_list = stats.get("listingsChecked", 0), countries, len(report["cars"])
         clip.date_label = f"{today.day}.{today.month}.{today.year}"
-        base = out_dir / f"{n}-{slug(clip.title)}-{clip.year}"
-        if listing_photos and card.get("img") and not dry:
-            foto = base.with_name(base.name + "-foto.jpg")
-            if fetch_photo(card["img"], foto):
-                clip.photo, clip.photo_credit = str(foto.resolve()), None
+        base = out_dir / f"{len(made) + 1}-{slug(clip.title)}-{clip.year}"
+        if listing_photos:   # ainult päris kuulutuse foto; kui see ei tule, võtame järgmise auto
+            clip.photo, clip.photo_credit = None, None
+            if not dry:
+                foto = base.with_name(base.name + "-foto.jpg")
+                if not fetch_photo(card["img"], foto):
+                    log.info("TikTok: %s jäetakse vahele, fotot ei saanud alla laadida", card["id"])
+                    continue
+                clip.photo = str(foto.resolve())
         base.with_suffix(".txt").write_text(caption(clip), encoding="utf-8")
         base.with_suffix(".json").write_text(json.dumps(asdict(clip), ensure_ascii=False, indent=1), encoding="utf-8")
         if not dry:
             render(clip, base.with_suffix(".mp4"), base.with_name(base.name + "-kaas.png"), root / "site", fps)
         log.info("TikTok: %s (kasum %s)", base.name, eur(clip.profit))
         made.append(base)
+        done.append(card)
+    if not made:
+        log.warning("TikTok: ühelgi sobival autol polnud kasutatavat kuulutuse fotot, videot täna ei tule")
     if used_file and not dry:
         with used_file.open("a", encoding="utf-8") as f:
-            f.writelines(c["id"] + "\n" for c in chosen)
+            f.writelines(c["id"] + "\n" for c in done)
     return made
