@@ -17,7 +17,9 @@ permissions:
   contents: read
 
 concurrency:
-  group: daily-buy-list        # ootab, kui öine ostunimekiri veel jookseb
+  # Hommikukiri ootab, kui öine ostunimekiri veel jookseb. Demo (carpik.eu vormilt) jookseb kohe ja eraldi,
+  # sest ühes grupis asendaks uus ootel käivitus vana ja mõni demo jääks saatmata.
+  group: ${{ inputs.demo != '' && format('carpik-demo-{0}', github.run_id) || 'daily-buy-list' }}
   cancel-in-progress: false
 
 jobs:
