@@ -63,12 +63,18 @@ jobs:
           key: carpik-demo-sent-${{ github.run_id }}
           restore-keys: carpik-demo-sent-
 
+      # Aadress loetakse sündmuse failist ja peidetakse ENNE, kui GitHub selle logisse kirjutaks
+      # (repo on avalik, logid samuti). Ära pane seda step'i env: plokki ega ${{ }} avaldisse run-reas.
+      - name: Peida demo aadress logist
+        if: inputs.demo != ''
+        run: |
+          D=$(jq -r '.inputs.demo // ""' "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$D"
+          echo "DEMO_TO=$D" >> "$GITHUB_ENV"
+
       - name: Saada demo
         if: env.RESEND_API_KEY != '' && inputs.demo != ''
-        env:
-          DEMO_TO: ${{ inputs.demo }}
         run: |
-          echo "::add-mask::$DEMO_TO"
           mkdir -p data && touch data/demo_saadetud.txt
           python -m autoscraper.mailer --demo "$DEMO_TO" --sent data/demo_saadetud.txt
 
