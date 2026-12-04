@@ -84,11 +84,14 @@ budget:
 
 # TikToki igapäevane video (python -m autoscraper tiktok). Postitamine käsitsi pärast ülevaatust.
 tiktok:
-  count: 1                 # mitu videot päevas
+  count: 8                 # mitu videot päevas (Jörgen 04.12.2026: 8 postitust päevas, päeva peale jagatult)
   hold_back_top_n: 0       # mitu parimat autot jäetakse videotest välja (klientide eelis). Praegu 0: näitame parimaid.
   min_profit_eur: 800
   fps: 30
   listing_photos: true     # ainult päris kuulutuse fotoga autod; fotota auto jäetakse vahele. false = illustreeriv foto site/img-st
+  # Postitusajad Tallinna aja järgi. Zernio postitab automaatselt avalikult (Jörgeni otsus 04.12.2026).
+  # Zernio limiit: 15 videot konto kohta 24 h jooksul.
+  post_times: ["08:00", "10:00", "12:00", "14:00", "16:00", "18:00", "20:00", "22:00"]
 
 # Hommikune e-kiri ostunimekirjaga (python -m autoscraper.mailer), saadab Resend.
 # Igahommikune kiri (max_cars autot) läheb AINULT MAKSVATELE klientidele.
