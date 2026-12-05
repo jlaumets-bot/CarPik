@@ -29,20 +29,22 @@ Iga auto puhul arvestatakse: ostuhind ja käibemaksu staatus, transport riigi j�
 - Oodatav müügihind Eestis (auto24 mediaan) ja tavaline müügiaeg
 - Puhaskasum eurodes ja marginaal protsentides
 
-## Kasumi arvutuse näide (näidisnumbrid)
+## Kasumi arvutuse näide (päris auto 5. detsembri 2026 nimekirjast)
 
-Toyota RAV4 2.5 Hybrid AWD, 2021, 78 000 km, Hamburg, Saksamaa.
+BMW 520d, 2018, 140 000 km, Hasselager, Taani (mobile.de). auto24-s 19 sarnast autot, kõrge kindlus.
 
 | Rida | Summa |
 |---|---|
-| Müüja hind (ilma käibemaksuta) | 24 900 € |
-| Transport (autovedu, Via Baltica) | + 690 € |
-| Registreerimistasu (Eesti, ühekordne) | + 705 € |
-| Automaks, 1. aasta | + 239 € |
-| Ettevalmistus ja kontroll | + 360 € |
-| Omahind | 26 894 € |
-| Oodatav müügihind (auto24 mediaan, 31 müüki 90 päevaga) | 30 400 € |
-| Kasum | 3 506 € (13,0 %) |
+| Müüja hind (kasuminormi erikord) | 14 900 € |
+| Transport (autovedu, Via Baltica) | + 640 € |
+| Registreerimistasu (Eesti, ühekordne) | + 613 € |
+| Automaks, 1. aasta | + 15 € |
+| Ettevalmistus ja kontroll | + 350 € |
+| Riskipuhver (2% müüja hinnast) | + 298 € |
+| Omahind | 16 816 € |
+| Oodatav müügihind Eestis (auto24 mediaan) | 20 980 € |
+| Käibemaks müügilt | − 1 177 € |
+| Kasum | 2 987 € |
 
 ## Hinnad (kuus, ilma käibemaksuta)
 
