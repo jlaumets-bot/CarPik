@@ -71,3 +71,13 @@ def test_power_window_excludes_other_engines():
 def test_duplicate_comps_counted_once():
     home = [car(price_eur=40000)] * 3 + [car(price_eur=41000, mileage_km=110000)]
     assert Comparables(home, S["matching"]).estimate(car()) is None   # 2 erinevat autot < min_comps
+
+
+def test_budget_override_until_apify_cycle_changes():
+    from autoscraper.__main__ import effective_budget
+    b = {"monthly_usd": 15, "override": {"monthly_usd": 40, "cycle_started_before": "2026-12-05", "until": "2027-01-04"}}
+    assert effective_budget(b, date(2026, 12, 6), "2026-11-20") == 40     # vana periood: erand
+    assert effective_budget(b, date(2026, 12, 21), "2026-12-20") == 15    # uus periood: tagasi 15
+    assert effective_budget(b, date(2026, 12, 6), None) == 40
+    assert effective_budget(b, date(2027, 1, 5), None) == 15
+    assert effective_budget({"monthly_usd": 15}, date(2026, 12, 6), None) == 15
