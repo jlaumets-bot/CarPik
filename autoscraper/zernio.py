@@ -55,6 +55,7 @@ def post_body(caption: str, video_url: str, account_id: str, when: str) -> dict:
             "allow_comment": True,
             "allow_duet": False,
             "allow_stitch": False,
+            "videoCoverTimestampMs": 1200,      # kaanepilt = auto foto (video esimesed 2,8 s)
             "content_preview_confirmed": True,
             "express_consent_given": True,
         },
