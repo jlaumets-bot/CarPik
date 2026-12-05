@@ -126,7 +126,8 @@ def test_setup_creates_pro_price_and_link(monkeypatch):
     def fake(key, method, path, params=None, idem=None):
         if method == "GET":
             if path == "products":
-                return {"data": [{"id": "prod_1", "active": True, "metadata": {"plan": sb.TAG}}]}
+                return {"data": [{"id": "prod_1", "active": True, "metadata": {"plan": sb.TAG},
+                                  "name": s["stripe"]["product_name"], "description": "vana: autod Euroopast"}]}
             if path == "prices":
                 return {"data": [{"id": "price_s", "unit_amount": 9900, "currency": "eur", "recurring": {"interval": "month"}}]}
             if path == "payment_links":
@@ -140,6 +141,7 @@ def test_setup_creates_pro_price_and_link(monkeypatch):
     monkeypatch.setattr(sb, "call", fake)
     r = sb.setup("k", s)
     assert r["start_url"] == "https://buy.stripe.com/s" and r["pro_url"] == "https://buy.stripe.com/pro"
-    assert [c[0] for c in created] == ["prices", "payment_links"]
-    assert created[0][1]["unit_amount"] == 19900 and created[0][1]["metadata"]["tier"] == "pro"
-    assert created[1][1]["after_completion"]["redirect"]["url"] == "https://carpik.eu/?tellitud=1"
+    assert [c[0] for c in created] == ["products/prod_1", "prices", "payment_links"]
+    assert "Euroopast" not in created[0][1]["description"]
+    assert created[1][1]["unit_amount"] == 19900 and created[1][1]["metadata"]["tier"] == "pro"
+    assert created[2][1]["after_completion"]["redirect"]["url"] == "https://carpik.eu/?tellitud=1"

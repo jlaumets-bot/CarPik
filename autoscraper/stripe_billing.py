@@ -101,6 +101,10 @@ def setup(key: str, s: dict) -> dict:
             "name": p["product_name"], "description": p["product_description"],
             "metadata": {"plan": TAG}}, idem=f"{TAG}-product-v1")
         log.info("Toode loodud: %s", product["id"])
+    elif product.get("description") != p["product_description"] or product.get("name") != p["product_name"]:
+        product = call(key, "POST", f"products/{product['id']}", {
+            "name": p["product_name"], "description": p["product_description"]})
+        log.info("Toote nimi ja kirjeldus uuendatud: %s", product["id"])
     out = {"product": product["id"]}
     for tier, cfg in plans(s).items():
         price, link = _price_and_link(key, product["id"], cfg, tier)
