@@ -9,9 +9,17 @@ class Comparables:
     def __init__(self, home_listings: list[dict], cfg: dict):
         self.cfg = cfg
         self.by_model: dict[tuple[str, str], list[dict]] = defaultdict(list)
+        seen = set()
         for h in home_listings:
-            if h.get("price_eur") and h.get("year"):
-                self.by_model[(h["make"], h["model_key"])].append(h)
+            if not (h.get("price_eur") and h.get("year")):
+                continue
+            # Sama auto mitme kuulutusega (nt kaks esindust, uuesti üles pandud): arvestame üks kord,
+            # muidu kaalub üks auto mediaanis topelt.
+            key = (h["make"], h["model_key"], h["fuel"], h["year"], h.get("mileage_km"), round(h["price_eur"]))
+            if h.get("mileage_km") and key in seen:
+                continue
+            seen.add(key)
+            self.by_model[(h["make"], h["model_key"])].append(h)
 
     def find(self, car: dict) -> list[dict]:
         m = self.cfg
@@ -26,6 +34,11 @@ class Comparables:
             if abs(h["year"] - car["year"]) > m["year_window"]:
                 continue
             if km and h.get("mileage_km") and abs(h["mileage_km"] - km) > km_win:
+                continue
+            # Võimsus: X5 25d (170 kW) ja M50d (294 kW) on sama mudel, aga eri hinnaklass. Kui mõlemal on
+            # võimsus teada, peab vahe jääma akna sisse.
+            pw, hpw = car.get("power_kw"), h.get("power_kw")
+            if pw and hpw and abs(hpw - pw) > pw * m.get("power_window_pct", 1.0):
                 continue
             out.append(h)
         return out

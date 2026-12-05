@@ -137,8 +137,19 @@ def model_key(make: str, model) -> str:
     return re.sub(r"[^a-z0-9]", "", tok)
 
 
+def _kw_text(v) -> float | None:
+    """'195 kW' -> 195; '2.0 140kW' -> 140 (mootori maht ei tohi segi minna võimsusega)."""
+    if isinstance(v, str):
+        m = re.search(r"(\d+(?:[.,]\d+)?)\s*kw\b", v.lower())
+        if m:
+            return float(m[1].replace(",", "."))
+        if re.search(r"\d\s+\d", v.strip()):
+            return None                                   # mitu arvu ilma ühikuta: ei tea, mis on võimsus
+    return num(v)
+
+
 def kw(power_kw, power_hp) -> float | None:
-    k = num(power_kw)
+    k = _kw_text(power_kw)
     if k:
         return k
     h = num(power_hp)
@@ -170,6 +181,8 @@ COMMON = {
     "co2_wltp": ["co2WltpGkm", "co2Wltp", "wltpCo2", "co2EmissionWltp", "emissions.co2Wltp",
                  "technicalData.co2Wltp", "co2Emission", "co2", "co2Emissions", "emissions.co2"],
     "co2_nedc": ["co2Nedc", "nedcCo2", "co2EmissionNedc"],
+    # mobile.de: üks CO2 väli ilma meetodita. Kas WLTP või NEDC, otsustab esmaregistreerimise kuupäev.
+    "co2_unknown": ["co2EmissionsGPerKm"],
     "kerb_mass": ["weightKg", "emptyWeight", "kerbWeight", "curbWeight", "weight", "mass", "technicalData.weight"],
     "gross_mass": ["grossWeight", "totalWeight", "maxWeight", "permissibleTotalWeight", "maxLadenMass"],
     "city": ["location.city", "sellerCity", "city", "location", "address.city", "municipality"],
@@ -181,7 +194,8 @@ COMMON = {
     "price_change": ["priceChangeAmount", "priceChange"],
     "first_seen": ["firstSeenAt", "firstSeen", "publishedAt", "createdAt", "listedAt"],
     "accident_free": ["accidentFree", "isAccidentFree"],
-    "damaged": ["damaged", "isDamaged", "accidentDamaged", "hasDamage"],
+    "damaged": ["isCurrentlyDamaged", "damaged", "isDamaged", "accidentDamaged", "hasDamage"],
+    "roadworthy": ["isRoadworthy"],
     "description": ["description", "descriptionText", "body", "text"],
     "price_rating": ["priceRating", "priceEvaluation"],
 }
@@ -195,6 +209,8 @@ SOURCE_FIELDS = {
     "nettiauto": {"first_reg": ["firstRegistration", "year", "modelYear"]},
 }
 
+
+WLTP_FROM = date(2018, 9, 1)
 
 SERVICE_WORDS = ("scheckheft", "servicebok", "servicehistorik", "huoltokirja", "service history",
                  "servicebog", "hooldusraamat", "onderhoudshistorie", "carnet d'entretien")
@@ -263,8 +279,18 @@ def normalize(source: str, site: str, default_country: str, rec: dict, currency:
 
     country = g["country"] if isinstance(g["country"], str) and len(g["country"]) == 2 else default_country
     accident_free = _boolish(g["accident_free"])
-    if accident_free is None and _boolish(g["damaged"]) is not None:
-        accident_free = not _boolish(g["damaged"])
+    damaged = _boolish(g["damaged"])
+    if accident_free is None and damaged is not None:
+        accident_free = not damaged
+    co2_wltp, co2_nedc = num(g["co2_wltp"]), num(g["co2_nedc"])
+    co2_any = num(g["co2_unknown"])
+    if co2_any and not (co2_wltp or co2_nedc):
+        # WLTP on ELis kohustuslik uutele registreerimistele alates 01.09.2018. Varasemal autol on kuulutuse
+        # CO2 suure tõenäosusega NEDC (seadus: NEDC x 1,21). OLETUS, sest mobile.de meetodit ei ütle.
+        if first_reg < WLTP_FROM:
+            co2_nedc = co2_any
+        else:
+            co2_wltp = co2_any
     desc = str(g["description"] or "").lower()
     service = True if any(w in desc for w in SERVICE_WORDS) else None
     city = g["city"] if isinstance(g["city"], str) else None
@@ -295,8 +321,8 @@ def normalize(source: str, site: str, default_country: str, rec: dict, currency:
         "price_eur": round(price * rate, 2),
         "net_price_eur": round(net * rate, 2) if (vat_ded and net) else None,
         "vat_deductible": bool(vat_ded),
-        "co2_wltp": num(g["co2_wltp"]),
-        "co2_nedc": num(g["co2_nedc"]),
+        "co2_wltp": co2_wltp,
+        "co2_nedc": co2_nedc,
         "kerb_mass_kg": num(g["kerb_mass"]),
         "gross_mass_kg": num(g["gross_mass"]),
         "city": city,
@@ -307,6 +333,8 @@ def normalize(source: str, site: str, default_country: str, rec: dict, currency:
         "price_drop_eur": round(-change * rate, 2) if change < 0 else 0.0,
         "first_seen": str(g["first_seen"])[:10] if g["first_seen"] else today.isoformat(),
         "accident_free": accident_free,
+        "damaged": damaged,
+        "roadworthy": _boolish(g["roadworthy"]),
         "service_history": service,
         "price_rating": g["price_rating"] if isinstance(g["price_rating"], str) else None,
     }
