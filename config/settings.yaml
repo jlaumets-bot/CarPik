@@ -103,7 +103,8 @@ email:
   from: "Carpik <hommik@carpik.eu>"
   reply_to: trycarpik@gmail.com      # vastused ja "stopp" tulevad siia
   to: [trycarpik@gmail.com]
-  max_cars: 10
+  max_cars: 10                       # Start
+  pro_max_cars: 30                   # Pro
   demo_cars: 5                       # tasuta demo: ainult 5 autot, üks kord aadressi kohta
   subscribe_url: https://carpik.eu   # varulink, kui stripe.payment_link_url puudub
   send_when_empty: false             # kui täna autosid pole, kirja ei saadeta
@@ -113,10 +114,15 @@ email:
 # Võti: GitHubi secret STRIPE_API_KEY (piiratud live-võti). Tellijate aadresse ei hoita repos.
 stripe:
   product_name: "Carpik – igahommikune ostunimekiri"
-  product_description: "Iga hommik e-postile kuni 10 EL-i autot, mis toovad Eestis kasumit, koos kõigi kuludega (transport, registreerimistasu, automaks)."
+  product_description: "Iga hommik e-postile 10 (Start) või 30 (Pro) EL-i autot, mis toovad Eestis kasumit, koos kõigi kuludega (transport, registreerimistasu, automaks)."
   price_nickname: "Start 99 €/kuu"
   amount_cents: 9900
   currency: eur
   interval: month
   success_url: https://carpik.eu/?tellitud=1
   payment_link_url: https://buy.stripe.com/4gM8wO0Lh7cdfZ27Q63Ru00   # loodud 2026-12-04 (plink_1UivreBCEW6BfrOq3DaMdGHj)
+  # Pro: sama toode, teine hind ja link. Pro tellija saab hommikul email.pro_max_cars autot.
+  pro:
+    price_nickname: "Pro 199 €/kuu"
+    amount_cents: 19900
+    payment_link_url: ""   # täidetakse pärast `stripe_billing setup` käivitamist

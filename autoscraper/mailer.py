@@ -4,7 +4,8 @@
   python -m autoscraper.mailer --dry out.html     # ainult kirjutab kirja faili, ei saada
   python -m autoscraper.mailer --demo nimi@firma.ee --sent demo_saadetud.txt   # ühekordne tasuta demo (5 autot)
 
-Igahommikune kiri (kuni 10 autot) läheb ainult MAKSVATELE klientidele:
+Igahommikune kiri läheb ainult MAKSVATELE klientidele: Start-paketiga email.max_cars (10) autot,
+Pro-paketiga email.pro_max_cars (30) autot:
   - aktiivse Stripe'i tellimusega kliendid (secret STRIPE_API_KEY; aadressid loetakse Stripe'ist, mitte repost)
   - pluss GitHubi secret EMAIL_TO (komaga eraldatud; nt Jörgeni enda koopia või arvega maksjad).
     Kui EMAIL_TO puudub, settings.yaml email.to.
@@ -97,10 +98,17 @@ def _car_html(i: int, c: dict) -> str:
 </div>"""
 
 
-def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, str]:
-    """Tagastab (teema, html, tekst). demo=True: ühekordne tasuta näidiskiri vähemate autodega."""
+def build(report: dict, settings: dict, demo: bool = False, tier: str = "start") -> tuple[str, str, str]:
+    """Tagastab (teema, html, tekst). demo=True: ühekordne tasuta näidiskiri vähemate autodega.
+    tier='pro': Pro-paketi kiri rohkemate autodega (email.pro_max_cars)."""
     m = settings.get("email", {})
-    cars = report.get("cars", [])[: m.get("demo_cars", 5) if demo else m.get("max_cars", 10)]
+    if demo:
+        n = m.get("demo_cars", 5)
+    elif tier == "pro":
+        n = m.get("pro_max_cars", 30)
+    else:
+        n = m.get("max_cars", 10)
+    cars = report.get("cars", [])[:n]
     day = et_date(report.get("stats", {}).get("date") or report.get("generated", "")[:10])
     best = cars[0]["profit"] if cars else 0
     btn = ('<p style="margin:20px 0"><a href="{}" style="background:#0b5cff;color:#fff;padding:10px 16px;'
@@ -114,7 +122,7 @@ def build(report: dict, settings: dict, demo: bool = False) -> tuple[str, str, s
         sub = subscribe_url(settings)
         if sub:
             more = ('<p style="font-size:15px;line-height:1.5;margin:20px 0 8px"><b>Tahad sellist nimekirja igal hommikul?</b>'
-                    '<br>Telli Carpik: kuni 10 autot iga hommik kell 7 sinu postkasti. 99 € kuus, '
+                    '<br>Telli Carpik: 10 autot iga hommik kell 8-ks sinu postkasti. 99 € kuus, '
                     'saad igal ajal lõpetada.</p>' + btn.format(html.escape(sub), "Telli 99 € kuus →")
                     + '<p style="font-size:13px;color:#666;margin:0 0 20px">Küsimusi? Vasta sellele kirjale.</p>')
             tail = f"Tahad sellist nimekirja igal hommikul? Telli 99 € kuus: {sub}"
@@ -158,15 +166,17 @@ def subscribe_url(settings: dict) -> str:
     return (settings.get("stripe", {}).get("payment_link_url") or settings.get("email", {}).get("subscribe_url") or "")
 
 
-def paying_customers() -> list[str]:
-    """Aktiivse Stripe'i tellimusega klientide aadressid. Ilma võtmeta tühi nimekiri."""
+def paying_customers(settings: dict | None = None) -> dict[str, str]:
+    """{aadress: 'start'|'pro'} aktiivse Stripe'i tellimusega klientidele. Ilma võtmeta tühi."""
     key = os.environ.get("STRIPE_API_KEY")
     if not key:
         log.info("STRIPE_API_KEY puudub, Stripe'i tellijaid ei loe")
-        return []
-    emails = stripe_billing.active_emails(key)
-    log.info("Aktiivseid Stripe'i tellijaid: %d", len(emails))
-    return emails
+        return {}
+    pro_cents = ((settings or {}).get("stripe", {}).get("pro") or {}).get("amount_cents")
+    subs = stripe_billing.active_subscribers(key, pro_cents)
+    pro = sum(1 for t in subs.values() if t == "pro")
+    log.info("Aktiivseid Stripe'i tellijaid: %d (Pro %d)", len(subs), pro)
+    return subs
 
 
 def send(key: str, sender: str, to: str, subject: str, page: str, text: str, idem: str,
@@ -237,17 +247,20 @@ def main(argv=None) -> int:
     if a.demo:
         return send_demo(key, a.demo.strip(), a.sent, m, subject, page, text)
     try:
-        paying = paying_customers()
+        paying = paying_customers(settings)
     except stripe_billing.StripeError as e:
         # Stripe ei vasta: maksvatele ei saa kirja saata. Saadame ainult EMAIL_TO-le ja märgime töö vigaseks.
         log.error("Ei saanud Stripe'ist tellijaid lugeda: %s", e)
-        paying, stripe_failed = [], True
+        paying, stripe_failed = {}, True
     else:
         stripe_failed = False
-    to = recipients(settings, paying)
+    to = recipients(settings, list(paying))
+    tier_of = {k.lower(): v for k, v in paying.items()}
+    mails = {"start": (subject, page, text), "pro": build(report, settings, tier="pro")}
     day = (report.get("stats", {}).get("date") or "")[:10]
     failed = 0
     for r in to:
+        subject, page, text = mails[tier_of.get(r.lower(), "start")]
         try:
             res = send(key, m.get("from", "Carpik <hommik@carpik.eu>"), r, subject, page, text,
                        f"carpik-{day}-{r.lower()}", m.get("reply_to"))
