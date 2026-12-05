@@ -632,6 +632,7 @@ section.block > .wrap{padding-block:var(--section-gap-s)}
 .city circle{fill:var(--white);stroke:var(--ink-4);stroke-width:1.4}
 .city text,.hq text{font:500 11px var(--font-body);fill:var(--ink-3)}
 .hq circle{fill:var(--color-accent)}
+.car-dot{fill:var(--color-accent)}
 .hq .hq-ring{fill:var(--blue-glow);stroke:var(--blue-line)}
 .hq text{fill:var(--ink-1);font-weight:600}
 .costs{list-style:none;margin:auto 0 0;padding:0;display:grid;gap:var(--space-sm);font-size:12.5px}
@@ -881,9 +882,9 @@ footer.site > .wrap,.site > .wrap{padding-block:var(--space-xl)}
 <section class="block" id="pricing"><div class="wrap">
   <div class="sec-head">
     <h2 class="h2-price"><span>Sina maksad 99 € kuus.</span> <span>Üks hea auto toob umbes 3 000 €.</span></h2>
-    <p>Kuupaketid, mida saab igal ajal lõpetada. Hinnad on piloodi jaoks esialgsed.</p>
+    <p>Kuupaketid, mida saab igal ajal lõpetada.</p>
   </div>
-  <div class="ledger"><p>Hinnad</p><p class="fineprint">Hinnad ei sisalda käibemaksu ega ole lõplikud.</p></div>
+  <div class="ledger"><p>Hinnad</p><p class="fineprint">Hinnad ei sisalda käibemaksu.</p></div>
   <div class="plans">
     <div class="plan">
       <h3>Start</h3>
@@ -930,7 +931,7 @@ footer.site > .wrap,.site > .wrap{padding-block:var(--space-xl)}
 
 <section class="block" id="cta"><div class="wrap">
   <div class="cta">
-    <div><h2>Proovi Carpikut tasuta.</h2><p>Otsime piloodiks 10 Eesti autokauplejat. Jäta oma e-posti aadress ja võtame ühendust.</p></div>
+    <div><h2>Proovi Carpikut tasuta.</h2><p>Jäta oma andmed ja võtame ühendust, et sinu tasuta proovinimekiri käima panna.</p></div>
     <div>
       <form id="pilot" novalidate>
         <label class="fld" for="fName">Nimi<input id="fName" name="name" type="text" autocomplete="name" required placeholder="Ees- ja perenimi"></label>
@@ -1004,14 +1005,14 @@ const ET={
 'Scan':'Otsing','New and changed listings from EU marketplaces in your countries. Sold and duplicate ads are dropped.':'Uued ja muutunud kuulutused sinu valitud riikide automüügiportaalidest. Müüdud autod ja topeltkuulutused jäetakse välja.',
 'Compare':'Võrdlus','Each car is matched to similar cars on auto24, then transport, registration fee, car tax and prep are added.':'Igale autole leitakse auto24-st sarnased autod. Siis lisatakse transport, registreerimistasu, automaks ja müügiks ettevalmistus.',
 'Deliver':'Valmis','The best cars by expected profit, as a web page and an email, each with a confidence rating.':'Parimad autod oodatava kasumi järgi veebilehel ja e-kirjas, igaühel kindluse hinnang.',
-'This is what lands in your inbox.':'Selline nimekiri jõuab sinu postkasti.','3 of 10 cars on today’s sample list.':'3 autot tänase näidisnimekirja 10-st.','Open the demo':'Ava demo',
-'You pay €99 a month.':'Sina maksad 99 € kuus.','One good car brings in about €3,000.':'Üks hea auto toob umbes 3 000 €.','Monthly plans. Cancel any time. Proposed prices for the pilot.':'Kuupaketid, mida saab igal ajal lõpetada. Hinnad on piloodi jaoks esialgsed.',
+'This is what lands in your inbox.':'Selline nimekiri jõuab sinu postkasti.','Open the demo':'Ava demo',
+'You pay €99 a month.':'Sina maksad 99 € kuus.','One good car brings in about €3,000.':'Üks hea auto toob umbes 3 000 €.','Monthly plans. Cancel any time.':'Kuupaketid, mida saab igal ajal lõpetada.',
 '/ month':'/ kuu','For a small lot trying imports.':'Väikesele platsile, kes proovib importi.',
 '2-3 source countries':'2–3 lähteriiki','Top 10 cars every morning':'Igal hommikul 10 parimat autot','Full cost breakdown per car':'Iga auto kõik kulud eraldi välja toodud','Email and web list':'Nimekiri e-kirjas ja veebis','Try the demo':'Proovi demo','Subscribe':'Telli','Thank you! Your subscription is active. Your first buy list arrives tomorrow by 8:00 at the email you paid with.':'Aitäh! Sinu tellimus on aktiivne. Esimene ostunimekiri tuleb homme kella 8-ks e-postile, millega maksid.',
 'Recommended':'Soovitame','For dealers who import every month.':'Kauplejale, kes impordib iga kuu.','All EU sources':'Kõik ELi allikad','Top 30 cars every morning':'Igal hommikul 30 parimat autot',
 'Your own filters: makes, budget, km, fuel':'Oma filtrid: margid, eelarve, läbisõit, kütus','Watchlist and price-drop tracking':'Jälgimisnimekiri ja hinnalanguse jälgimine',
 'For teams with several buyers.':'Mitme ostjaga meeskonnale.','Everything in Pro':'Kõik, mis on Pro paketis','Multiple users':'Mitu kasutajat','Instant alerts for top cars during the day':'Kiirteated parimatest autodest päeva jooksul','Excel export':'Exceli eksport','Talk to us':'Võta ühendust',
-'Prices excl. VAT. Not final.':'Hinnad ei sisalda käibemaksu ega ole lõplikud.',
+'Prices excl. VAT.':'Hinnad ei sisalda käibemaksu.',
 'What dealers ask first.':'Mida kauplejad kõigepealt küsivad.',
 'Where does the data come from?':'Kust andmed tulevad?',
 'Today from public listings on mobile.de. Blocket, Bilbasen, Nettiauto, AutoScout24 and Otomoto are planned. UK marketplaces are not used. Every car links to its original listing.':'Praegu mobile.de avalikest kuulutustest. Blocket, Bilbasen, Nettiauto, AutoScout24 ja Otomoto on plaanis. Ühendkuningriigi portaale ei kasutata. Iga auto juures on link algsele kuulutusele.',
@@ -1022,8 +1023,8 @@ const ET={
 'Is this live?':'Kas see juba töötab?',
 'Yes. Every night Carpik goes through the mobile.de listings and builds the buy list by morning. The demo shows the real list from the night of 5 December.':'Jah. Carpik käib igal ööl läbi mobile.de kuulutused ja koostab hommikuks ostunimekirja. Demo näitab päris nimekirja 5. detsembri öisest jooksust.',
 'Try Carpik for free.':'Proovi Carpikut tasuta.','Leave your details and we will contact you to set up your free trial buy list.':'Jäta oma andmed ja võtame ühendust, et sinu tasuta proovinimekiri käima panna.','Name':'Nimi','Company':'Ettevõte','Email':'E-post','Phone':'Telefon','First and last name':'Ees- ja perenimi','Start free trial':'Alusta tasuta proovi','We only use your details to contact you about Carpik.':'Kasutame sinu andmeid ainult selleks, et Carpiku osas ühendust võtta.',
-'We are looking for 10 Estonian dealers for the pilot. Leave your email and we will get in touch.':'Otsime piloodiks 10 Eesti autokauplejat. Jäta oma e-posti aadress ja võtame ühendust.',
-'Work email':'Töö e-post','Free trial':'Proovi tasuta','Join the pilot':'Liitu piloodiga','you@dealer.ee':'nimi@firma.ee',
+
+'Work email':'Töö e-post','Free trial':'Proovi tasuta','you@dealer.ee':'nimi@firma.ee',
 '© 2026 Carpik':'© 2026 Carpik',
 'Car photos are the sellers’ own, from their mobile.de listings. Number plates are blurred.':'Autode fotod on müüjate omad, nende mobile.de kuulutustest. Numbrimärgid on hägustatud.',
 'Carpik home':'Carpiku avaleht','Main':'Peamenüü','Back to Carpik site':'Tagasi Carpiku lehele',
@@ -1032,12 +1033,12 @@ const ET={
 'Buy list':'Ostunimekiri','Today’s buy list':'Tänane ostunimekiri',
 'Ready at 06:42':'Valmis kell 06:42','Menu':'Menüü','Sources':'Allikad','mobile.de runs every night. Five more marketplaces are planned.':'mobile.de töötab iga öö. Viis portaali on plaanis.','Live now':'Töötab','Planned':'Plaanis','live':'töötab','planned':'plaanis','Belgium':'Belgia','Denmark':'Taani','Risk buffer':'Riskipuhver','2% of seller price':'2% müüja hinnast','VAT on sale':'Käibemaks müügilt','24% of sale price':'24% müügihinnast','margin scheme, 24/124 of the markup':'kasuminorm, 24/124 juurdehindlusest','Not marked as accident-free in the ad. Ask the seller.':'Kuulutuses pole märgitud, et auto on avariivaba. Küsi müüjalt.','Every morning, a buy list of EU cars with the profit in Estonia already calculated.':'Iga hommik ostunimekiri EL‑i autodest, mille kasum Eestis on juba välja arvutatud.',"Today's list":'Tänane nimekiri','Saved':'Salvestatud','Filters':'Filtrid','Countries':'Riigid','Morning email':'Hommikune e-kiri','Germany':'Saksamaa','Sweden':'Rootsi','Finland':'Soome','Netherlands':'Holland','Today, 08:00':'Täna, kell 08:00','Export':'Ekspordi','All countries':'Kõik riigid','Profit over €800':'Kasum üle 800 €','Margin over 4%':'Marginaal üle 4%','Confidence':'Kindlus','Car':'Auto','Source':'Allikas','Purchase price':'Ostuhind','high':'kõrge','medium':'keskmine','to you':'sulle',"Today's buy list: 10 cars":'Tänane ostunimekiri: 10 autot','and 7 more cars':'ja veel 7 autot','The nightly sieve':'Öine sõel','Out of nearly 4,000 listings, the ten best reach you.':'Ligi 4 000 kuulutusest jõuab sinuni kümme parimat.','The route to your lot':'Teekond sinu platsile','Transport by country, e.g. Germany €690, Finland €260.':'Transport iga riigi järgi, nt Saksamaa 690 €, Soome 260 €.','Every cost in view':'Iga kulu on näha','From purchase price to net profit, one car at a time.':'Ostuhinnast puhaskasumini, üks auto korraga.','Seller price':'Müüja hind','Registration fee':'Registreerimistasu','Car tax':'Automaks','Preparation':'Ettevalmistus','In your inbox by 8':'Kell 8-ks postkastis','The list lands in your email before the lot opens.':'Nimekiri jõuab e-postile enne, kui plats avatakse.','Six major EU car marketplaces, every night again.':'Kuus suurt EL-i automüügiportaali, iga öö uuesti.','checked':'kontrollitud','home market Estonia':'koduturg Eesti','compared against auto24.ee':'võrdlus auto24.ee hindadega','saved':'salvestatud',
 'Source country':'Lähteriik','Fuel':'Kütus','All':'Kõik','Min profit':'Min kasum','Sort':'Järjesta','Profit':'Kasum','Margin %':'Marginaal %','Fastest sale':'Kiireim müük','Newest':'Uusim',
-'Search make or model':'Otsi marki või mudelit','Sample data. Prices, taxes and listings are made up.':'Näidisandmed. Hinnad, maksud ja kuulutused on välja mõeldud.','Car details':'Auto andmed',
+'Search make or model':'Otsi marki või mudelit','Car details':'Auto andmed',
 'Car':'Auto','Source':'Allikas','Buy':'Ostuhind','Landed':'Omahind','Sells for':'Müügihind','Sells':'Müük','Confidence':'Kindlus','Save car':'Salvesta auto',
 'high':'kõrge','medium':'keskmine','low':'madal',
 'No cars match these filters. Try a lower minimum profit or another country.':'Ükski auto ei vasta filtritele. Proovi väiksemat minimaalset kasumit või teist riiki.',
 'Listings checked':'Kontrollitud kuulutusi','Last 7 nights':'Viimased 7 ööd','Cars on list':'Autosid nimekirjas','Total expected profit':'Oodatav kasum kokku','Average margin':'Keskmine marginaal','after all costs':'pärast kõiki kulusid',
-'Demo only: Excel export is part of the Dealer plan.':'See on demo. Exceli eksport kuulub Dealer paketti.','Demo data: this listing does not exist.':'Näidisandmed: sellist kuulutust pole olemas.',
+'Demo only: Excel export is part of the Dealer plan.':'See on demo. Exceli eksport kuulub Dealer paketti.','This listing is no longer available.':'Kuulutus pole enam saadaval.',
 'Saved to your watchlist.':'Lisatud jälgimisnimekirja.','Removed from your watchlist.':'Eemaldatud jälgimisnimekirjast.',
 'your landed cost':'sinu omahind','expected sale':'oodatav müügihind','similar cars on auto24':'sarnased autod auto24-s',
 'Seller price':'Müüja hind','Transport':'Transport','Registration fee':'Registreerimistasu','Estonia, one-off':'Eesti, ühekordne','Car tax, year 1':'Automaks, 1. aasta','Estonia, annual':'Eesti, iga-aastane',
@@ -1260,7 +1261,7 @@ document.addEventListener('keydown',e=>{if(!drawer.classList.contains('on'))retu
 drawer.addEventListener('click',e=>{
   if(e.target.closest('.close'))return closeCar();
   const a=e.target.closest('[data-act]');if(!a)return;
-  if(a.dataset.act==='open'){const c=CARS.find(x=>x.id===drawer.dataset.id);if(c&&c.url)window.open(c.url,'_blank','noopener');else toast(T('Demo data: this listing does not exist.'))}
+  if(a.dataset.act==='open'){const c=CARS.find(x=>x.id===drawer.dataset.id);if(c&&c.url)window.open(c.url,'_blank','noopener');else toast(T('This listing is no longer available.'))}
   if(a.dataset.act==='save'){toggleSave(drawer.dataset.id);a.textContent=T(saved.has(drawer.dataset.id)?'★ Saved':'☆ Save car')}
 });
 function toggleSave(id){saved.has(id)?saved.delete(id):saved.add(id);persist();renderDash();toast(T(saved.has(id)?'Saved to your watchlist.':'Removed from your watchlist.'))}
@@ -1396,7 +1397,7 @@ addEventListener('hashchange',route);route();
 <script>
 (()=>{const rm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 document.querySelectorAll('.type').forEach(el=>{if(rm)el.textContent=document.documentElement.lang==='en'?el.dataset.en:el.dataset.text});
-if(rm||!('IntersectionObserver' in window)){document.querySelectorAll('.bento').forEach(e=>e.classList.add('in'));return}
+if(rm||!('IntersectionObserver' in window)){document.querySelectorAll('.bento').forEach(e=>e.classList.add('in'));document.querySelectorAll('.bento .type').forEach(t=>t.textContent=document.documentElement.lang==='en'?t.dataset.en:t.dataset.text);return}
 const de=document.documentElement;de.classList.add('js-reveal','js-anim');
 const sel='#view-home section.block .sec-head, .factors, .math > *, .road, #preview .picks, #pricing .wrap > *:not(.sec-head), #faq details, #cta .wrap > *';
 const els=[...document.querySelectorAll(sel)];els.forEach(e=>e.classList.add('rv'));
@@ -1404,9 +1405,15 @@ const io=new IntersectionObserver(es=>es.forEach(en=>{if(en.isIntersecting){en.t
 els.forEach(e=>io.observe(e));
 const count=(el,d=1300)=>{const to=+el.dataset.to;if(!to||!isFinite(to))return;const txt=el.textContent,pre=el.dataset.pre||'',suf=el.dataset.suf||'';const t0=performance.now();const f=t=>{const k=Math.min(1,(t-t0)/d),e=1-Math.pow(1-k,3);el.textContent=pre+String(Math.round(to*e)).replace(/\B(?=(\d{3})+(?!\d))/g,'\u00a0')+suf;if(k<1)requestAnimationFrame(f);else el.textContent=txt};requestAnimationFrame(f)};
 document.querySelectorAll('.tpf').forEach((el,i)=>setTimeout(()=>count(el,1100),600+i*140));
-const bento=document.querySelector('.bento');if(bento){const bio=new IntersectionObserver(es=>{if(!es[0].isIntersecting)return;bio.disconnect();bento.classList.add('in');bento.querySelectorAll('.funnel .n').forEach(n=>count(n,1500));
- const ty=bento.querySelector('.type');if(ty){const s=document.documentElement.lang==='en'?ty.dataset.en:ty.dataset.text;let i=0;const step=()=>{ty.textContent=s.slice(0,++i);if(i<s.length)setTimeout(step,28)};setTimeout(step,500)}
- const li=[...bento.querySelectorAll('.srcs li')];let c=0;const cyc=()=>{li.forEach((l,k)=>l.classList.toggle('cur',k===c));c=(c+1)%li.length};cyc();setInterval(cyc,1400)},{threshold:.25});bio.observe(bento)}
+const bento=document.querySelector('.bento');if(bento){
+ /* each card starts its own animation when that card scrolls into view (on a phone the cards are stacked far apart) */
+ const start={
+  'bc-funnel':c=>c.querySelectorAll('.funnel .n').forEach(n=>count(n,1500)),
+  'bc-mail':c=>{const ty=c.querySelector('.type');if(!ty)return;const s=document.documentElement.lang==='en'?ty.dataset.en:ty.dataset.text;let i=0;const step=()=>{ty.textContent=s.slice(0,++i);if(i<s.length)setTimeout(step,28)};setTimeout(step,500)},
+  'bc-map':c=>{const NS='http://www.w3.org/2000/svg',svg=c.querySelector('.bmap');if(!svg)return;const hq=svg.querySelector('.hq');svg.querySelectorAll('.route').forEach((r,i)=>{r.id='rt'+i;const d=document.createElementNS(NS,'circle');d.setAttribute('r','2.6');d.setAttribute('class','car-dot');d.setAttribute('opacity','0');const m=document.createElementNS(NS,'animateMotion');m.setAttribute('dur',(3+i*.35).toFixed(2)+'s');m.setAttribute('repeatCount','indefinite');m.setAttribute('begin',(1.6+i*.45).toFixed(2)+'s');m.setAttribute('fill','freeze');const mp=document.createElementNS(NS,'mpath');mp.setAttribute('href','#rt'+i);m.appendChild(mp);const o=document.createElementNS(NS,'animate');o.setAttribute('attributeName','opacity');o.setAttribute('values','0;1;1;0');o.setAttribute('keyTimes','0;.1;.85;1');o.setAttribute('dur',(3+i*.35).toFixed(2)+'s');o.setAttribute('repeatCount','indefinite');o.setAttribute('begin',(1.6+i*.45).toFixed(2)+'s');d.append(m,o);svg.insertBefore(d,hq)});const now=svg.getCurrentTime?svg.getCurrentTime():0;svg.querySelectorAll('animateMotion,animate').forEach(x=>x.setAttribute('begin',(now+parseFloat(x.getAttribute('begin'))).toFixed(2)+'s'))},
+  'bc-src':c=>{const li=[...c.querySelectorAll('.srcs li')];let k=0;const cyc=()=>{li.forEach((l,j)=>l.classList.toggle('cur',j===k));k=(k+1)%li.length};cyc();setInterval(cyc,1400)}};
+ const bio=new IntersectionObserver(es=>es.forEach(en=>{if(!en.isIntersecting)return;const c=en.target;bio.unobserve(c);c.classList.add('in');Object.keys(start).forEach(k=>{if(c.classList.contains(k))start[k](c)})}),{threshold:.3});
+ bento.querySelectorAll('.bc').forEach(c=>bio.observe(c))}
 document.querySelectorAll('.spot').forEach(c=>c.addEventListener('pointermove',e=>{const r=c.getBoundingClientRect();c.style.setProperty('--mx',(e.clientX-r.left)+'px');c.style.setProperty('--my',(e.clientY-r.top)+'px')}));
 })();
 </script>
