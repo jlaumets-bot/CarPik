@@ -85,6 +85,10 @@ fx_fallback:
 # Lisaks on Apify kontol endal kuulimiit (praegu 19 $).
 budget:
   monthly_usd: 15
+  # AJUTINE ERAND (Jörgen 05.12.2026): mobile.de jookseb iga öö edasi, kuni Apify arveldusperiood vahetub.
+  # Periood, mis algas enne cycle_started_before, saab monthly_usd 40 $; uus periood = tagasi 15 $.
+  # until: varukuupäev, kui Apify perioodi algust ei anna.
+  override: {monthly_usd: 40, cycle_started_before: "2026-12-05", until: "2027-01-04"}
 
 # TikToki igapäevane video (python -m autoscraper tiktok). Postitamine käsitsi pärast ülevaatust.
 tiktok:

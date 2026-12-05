@@ -73,18 +73,36 @@ def fetch(name: str, src: dict, inputs: list[dict], fixtures: Path | None):
     return items, usd, ok
 
 
+def effective_budget(bcfg: dict, today: date, cycle_start: str | None) -> float:
+    """Ajutine erand: kõrgem eelarve kehtib, kuni Apify arveldusperiood vahetub.
+
+    override.cycle_started_before: erand kehtib ainult perioodis, mis algas enne seda kuupäeva.
+    Uus periood (hilisem algus) = tagasi tavaeelarvele. Kui perioodi algust ei saa, kehtib kuni override.until.
+    """
+    o = bcfg.get("override") or {}
+    if not o.get("monthly_usd"):
+        return bcfg["monthly_usd"]
+    if cycle_start:
+        active = cycle_start < str(o["cycle_started_before"])
+    else:
+        active = today.isoformat() <= str(o["until"])
+    return o["monthly_usd"] if active else bcfg["monthly_usd"]
+
+
 def ingest(db: DB, settings: dict, sources: dict, rates: dict, today: date, only: str | None,
            fixtures: Path | None, force: bool, ignore_budget: bool = False) -> dict:
     values = config.placeholders(settings, rates, today)
     summary = {}
-    budget = None if ignore_budget else settings.get("budget", {}).get("monthly_usd")
+    bcfg = settings.get("budget", {})
+    budget = None if ignore_budget else bcfg.get("monthly_usd")
     spent = db.month_usd(today)
     if budget and not fixtures:
         from .apify import Apify
-        real = Apify().month_usage_usd()          # Apify konto tegelik kuukulu (kõik käivitused kokku)
+        real, cycle_start = Apify().usage()       # Apify konto tegelik kuukulu (kõik käivitused kokku)
         if real is not None:
             spent = max(spent, real)
-        log.info("Kuukulu %.2f $ / eelarve %s $", spent, budget)
+        budget = effective_budget(bcfg, today, cycle_start)
+        log.info("Kuukulu %.2f $ / eelarve %s $ (Apify periood algas %s)", spent, budget, cycle_start)
     for name, src in sources.items():
         if not src.get("enabled") or (only and name != only):
             continue
