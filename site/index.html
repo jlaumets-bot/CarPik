@@ -760,6 +760,11 @@ function wfHTML(c){
   h+=`<div class="wf-row"><span class="lab"><b style="color:var(--pos)">${T('Profit')}</b>${(c.margin*100).toFixed(1)} % ${L('margin','marginaal')}</span><span class="track"><span class="bar profit" style="left:${c.landed/max*100}%;width:${c.profit/max*100}%"></span></span><span class="v" style="color:var(--pos);font-weight:600">${eur(c.profit)}</span></div>`;
   return h;
 }
+const EQ={better:['better','parem'],similar:['similar','sarnane'],worse:['worse','kehvem']};
+function eqLine(c){const e=c.equip;if(!e)return'';let h='';
+  if(e.level){const w=EQ[e.level];h+=`<li>${L(`Equipment ${w[0]} than ${e.peers} EU listings of the same model`,`Varustus ${e.level==='similar'?`sarnane sama mudeli ${e.peers} EL-i kuulutusega`:`${w[1]} kui sama mudeli ${e.peers} EL-i kuulutusel`}`)}${(e.have||[]).length?`: ${e.have.join(', ')}`:''}.</li>`}
+  if(e.awdNote)h+=`<li>${L(e.awd?'All-wheel drive; most Estonian comparison cars are not.':'No all-wheel drive; most Estonian comparison cars have it.',Cap(e.awdNote)+'.')}</li>`;
+  return h}
 function openCar(id){
   const c=CARS.find(x=>x.id===id);if(!c)return;lastFocus=document.activeElement;
   drawer.innerHTML=`<button class="close" type="button" aria-label="${T('Close')}">✕</button>
@@ -776,6 +781,7 @@ function openCar(id){
     ${c.drop?`<li>${L(`Seller cut the price by ${eur(c.drop)} this week.`,`Müüja alandas sel nädalal hinda ${eur(c.drop)} võrra.`)}</li>`:''}
     <li>${T(c.service?'Full service history listed.':'Service history not mentioned in the ad. Ask the seller.')}</li>
     ${c.accident===null||c.accident===undefined?`<li>${L('Accident history not stated. Ask the seller.','Õnnetuste ajalugu pole märgitud. Küsi müüjalt.')}</li>`:`<li>${T(c.accident?'Listed as accident-free.':'Previous damage mentioned in the ad.')}</li>`}
+    ${eqLine(c)}
     ${c.estimated?`<li>${L('Tax estimated: ','Maks on hinnang: ')}${(c.notes||[]).join('; ')}</li>`:''}
     ${c.p25?`<li>${L(`Similar cars on auto24: ${eur(c.p25)} to ${eur(c.p75)} (middle half).`,`Sarnased autod auto24-s: ${eur(c.p25)} kuni ${eur(c.p75)} (keskmine pool).`)}</li>`:''}
     <li>${L(`VAT: ${c.vat?'deductible, price shown net':'margin scheme, no VAT to reclaim'}.`,`Käibemaks: ${c.vat?'tagastatav, hind on käibemaksuta':'kasuminormi erikord, käibemaksu tagasi ei saa'}.`)}</li></ul>

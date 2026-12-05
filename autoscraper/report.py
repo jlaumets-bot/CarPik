@@ -16,7 +16,7 @@ def _model_label(car: dict) -> str:
     return f"{model} {variant}".strip()[:60]
 
 
-def to_card(car: dict, est: dict, cost: dict, days: float, today: date) -> dict:
+def to_card(car: dict, est: dict, cost: dict, days: float, today: date, equip: dict | None = None) -> dict:
     first_seen = date.fromisoformat(car["first_seen"][:10])
     return {
         "id": car["listing_id"],
@@ -48,6 +48,7 @@ def to_card(car: dict, est: dict, cost: dict, days: float, today: date) -> dict:
         "estimated": cost["tax_estimated"],
         "notes": cost["tax_notes"],
         "priceRating": car.get("price_rating"),
+        "equip": equip,
     }
 
 

@@ -67,6 +67,7 @@ class Comparables:
             "comps": n,
             "conf": conf,
             "comp_prices": [round(h["price_eur"]) for h in comps][:60],
+            "comp_list": comps,
             "comp_urls": [h.get("url") for h in sorted(comps, key=lambda h: abs(self.adjusted(car, h) - med))[:5]],
         }
 
