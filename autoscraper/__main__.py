@@ -124,10 +124,27 @@ def in_filters(car: dict, settings: dict, today: date) -> bool:
             and (car.get("mileage_km") or 0) <= f["mileage_max_km"])
 
 
+def is_damaged(car: dict) -> bool:
+    """Kahjustatud, õnnetuses olnud või sõidukõlbmatu (allika enda väljad)."""
+    return car.get("damaged") is True or car.get("accident_free") is False or car.get("roadworthy") is False
+
+
+def dedup(cars: list[dict]) -> list[dict]:
+    """Sama auto mitme kuulutusena (sama mark, mudel, aasta, läbisõit ja hind): jätame ühe."""
+    seen, out = set(), []
+    for c in sorted(cars, key=lambda c: c["listing_id"]):
+        key = (c["make"], c["model_key"], c["year"], c.get("mileage_km"), round(c["price_eur"]))
+        if c.get("mileage_km") and key in seen:
+            continue
+        seen.add(key)
+        out.append(c)
+    return out
+
+
 def build_report(db: DB, settings: dict, today: date, run_summary: dict | None = None) -> list[dict]:
     m, rcfg = settings["matching"], settings["report"]
     home = db.active("home", today - timedelta(days=m["comps_max_age_days"]))
-    cands = db.active("source", today - timedelta(days=rcfg["candidate_max_age_days"]))
+    cands = dedup(db.active("source", today - timedelta(days=rcfg["candidate_max_age_days"])))
     comps = Comparables(home, m)
     specs = SpecFiller(cands)
     dom = db.days_on_market()
@@ -138,6 +155,9 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
     for car in cands:
         if not in_filters(car, settings, today):
             why["filtrist väljas"] += 1
+            continue
+        if is_damaged(car):
+            why["kahjustatud/õnnetus"] += 1
             continue
         checked += 1
         est = comps.estimate(car)
@@ -150,6 +170,11 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
             cost["tax_estimated"] = True
             cost["tax_notes"] = ["CO2/mass võetud sama mudeli teistest kuulutustest"] + [
                 n for n in cost["tax_notes"] if "puudub" not in n]
+        if rcfg.get("min_buy_to_sale") and car["price_eur"] < est["sale"] * rcfg["min_buy_to_sale"]:
+            why["kahtlaselt odav"] += 1
+            log.info("Kahtlaselt odav, välja: %s %s %s %s € (müük Eestis ~%s €) %s", car["make"], car["model"],
+                     car["year"], round(car["price_eur"]), est["sale"], car.get("url"))
+            continue
         best.append((cost["profit"], car["make"], car["model"], car["year"], car.get("mileage_km"),
                      cost["buy"], cost["landed"], est["sale"], est["comps"]))
         if cost["profit"] < rcfg["min_profit_eur"] or cost["margin"] < rcfg["min_margin"]:

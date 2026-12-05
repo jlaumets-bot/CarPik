@@ -51,6 +51,7 @@ matching:
   year_window: 1             # aasta ±1
   mileage_window_pct: 0.30   # läbisõit ±30%
   mileage_window_min_km: 25000
+  power_window_pct: 0.15     # võimsus ±15% (kui mõlemal kuulutusel on kW teada): 520d ei võrdle 530d/540d-ga
   min_comps: 3               # vähem kui 3 sarnast autot = ei soovita
   year_adjust_pct: 0.07      # OLETUS: 1 aasta vahe = 7% hinnavahe
   mileage_adjust_pct_per_10k: 0.012  # OLETUS: 10 000 km = 1,2% hinnavahe
@@ -66,6 +67,9 @@ report:
   # Incremental-režiimis annavad aktorid ainult uued ja muutunud kuulutused; müüdud tulevad märgisega EXPIRED.
   # Kuulutus, millest pole nii mitu päeva ühtegi märki olnud, jäetakse nimekirjast välja.
   candidate_max_age_days: 14
+  # Liiga hea, et tõsi olla: kui ostuhind on alla selle osa oodatavast Eesti müügihinnast, jätame auto välja
+  # (tavaliselt kahjustus, puuduv aku, eksport või pettus). 0 = ei kontrolli.
+  min_buy_to_sale: 0.6
 
 # Valuutakursid, kui EKP kursse ei saa kätte (varuvariant). OLETUS.
 fx_fallback:
