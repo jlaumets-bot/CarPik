@@ -138,7 +138,8 @@ def pick(cards: list[dict], count: int, skip_top: int, min_profit: int, exclude:
     `exclude`: juba näidatud kuulutused."""
     ranked = sorted(cards, key=lambda c: c["profit"], reverse=True)[skip_top:]
     ranked = [c for c in ranked if c["id"] not in (exclude or set())]
-    ranked = [c for c in ranked if c.get("accident") is not True]   # avariiline auto ei sobi reklaami
+    # report.py: "accident" = accident_free. False = kuulutuses mainitakse kahjustust -> ei sobi reklaami.
+    ranked = [c for c in ranked if c.get("accident") is not False]
     ok = [c for c in ranked if c["profit"] >= min_profit and c.get("conf") in ("medium", "high")]
     out, makes = [], set()
     for c in ok + [c for c in ranked if c not in ok and c["profit"] >= min_profit]:
