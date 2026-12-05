@@ -4,20 +4,20 @@ Allikas: https://carpik.eu/ · Uuendatud: 2026-12-04 · Keel: eesti (English sum
 
 ## Lühidalt
 
-Carpik on ostunimekiri autokaupmeestele: EL-i autod, mida Eestis kasumiga edasi müüa. Nimekiri on valmis iga hommik kell 7. Igal ööl kontrollib Carpik Euroopa automüügiportaalide kuulutusi ja võrdleb neid auto24.ee hindadega. Kell 7 hommikul saab kaupleja nimekirja autodest, mida tasub osta ja Eestis edasi müüa.
+Carpik on ostunimekiri autokaupmeestele: EL-i autod, mida Eestis kasumiga edasi müüa. Nimekiri on valmis iga hommik kell 8-ks. Igal ööl kontrollib Carpik Euroopa automüügiportaalide kuulutusi ja võrdleb neid auto24.ee hindadega. Kell 8-ks hommikul saab kaupleja nimekirja autodest, mida tasub osta ja Eestis edasi müüa.
 
 ## Kuidas see töötab
 
 1. Kell 01:00 – skaneerimine. Uued ja muutunud kuulutused valitud Euroopa riikidest. Müüdud ja topeltkuulutused eemaldatakse.
 2. Kell 05:00 – võrdlus. Iga auto seotakse sarnaste autodega auto24.ee-s. Lisatakse transport, registreerimistasu, automaks ja ettevalmistus.
-3. Kell 07:00 – tarne. Parimad autod oodatava kasumi järgi e-kirja ja veebilehena, igaühel kindluse hinnang.
+3. Kell 08:00 – tarne. Parimad autod oodatava kasumi järgi e-kirja ja veebilehena, igaühel kindluse hinnang.
 
 ## Mida Carpik iga öö teeb (päris numbrid 4. detsembri 2026 öisest jooksust)
 
 - 1 008 Euroopa kuulutust hinnatud: kõik uued ja muutunud kuulutused mobile.de-s, Saksamaa suurimas automüügiportaalis. Müüdud ja topeltkuulutused eemaldatakse.
 - 2 058 Eesti turu kuulutust auto24.ee-s. Iga auto seotakse sarnastega: sama mark, mudel, kütus ja käigukast, aasta ±1, läbisõit ±30%. Hind korrigeeritakse aasta ja läbisõidu vahe järgi.
 - 40 autot läbis kõik kontrollid: Eestis vähemalt 3 sarnast autot, kasum üle 800 € ja marginaal üle 4%.
-- 10 parimat autot läheb kliendi postkasti kell 7, järjestatud puhaskasumi järgi.
+- 10 parimat autot läheb kliendi postkasti kell 8-ks, järjestatud puhaskasumi järgi.
 
 Iga auto puhul arvestatakse: ostuhind ja käibemaksu staatus, transport riigi järgi, Eesti registreerimistasu ja automaks (CO₂, mass, vanus), ettevalmistus ja 2% riskipuhver, aasta ja läbisõidu vahe, sarnaste autode arv Eestis (10+ = kõrge kindlus). Avarii-, mootori- või käigukastikahjuga ja ekspordiautod jäetakse välja.
 
@@ -72,6 +72,6 @@ Alates 99 € kuus. Üks hea auto kuus tasub teenuse ära.
 
 ## English summary
 
-Carpik (carpik.eu) is a buy list for car dealers: EU cars you can resell in Estonia at a profit. Every night it scans used-car listings in Germany, Sweden, Denmark, Finland and Poland, compares them with auto24.ee prices in Estonia, and by 7:00 delivers the cars worth importing, with transport, Estonian registration fee, car tax, expected sale price and net profit for each car. Plans: Start 99 €, Pro 199 €, Dealer 399 € per month, excl. VAT.
+Carpik (carpik.eu) is a buy list for car dealers: EU cars you can resell in Estonia at a profit. Every night it scans used-car listings in Germany, Sweden, Denmark, Finland and Poland, compares them with auto24.ee prices in Estonia, and by 8:00 delivers the cars worth importing, with transport, Estonian registration fee, car tax, expected sale price and net profit for each car. Plans: Start 99 €, Pro 199 €, Dealer 399 € per month, excl. VAT.
 
 Kontakt: trycarpik@gmail.com

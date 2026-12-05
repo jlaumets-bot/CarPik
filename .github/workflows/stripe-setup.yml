@@ -1,4 +1,4 @@
-# Loob Stripe'is Carpiku toote, 99 €/kuu hinna ja maksmise lingi. Kordamisel ei loo uut, vaid leiab olemasoleva.
+# Loob Stripe'is Carpiku toote ning Start (99 €/kuu) ja Pro (199 €/kuu) hinnad ja maksmise lingid. Kordamisel ei loo uut, vaid leiab olemasoleva.
 # Vajab secretit STRIPE_API_KEY. Link ja id-d on töö kokkuvõttes (Summary). Võtit ei prindita.
 name: stripe-setup
 

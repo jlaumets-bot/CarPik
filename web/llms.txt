@@ -2,7 +2,7 @@
 
 > Carpik: ostunimekiri autokaupmeestele – EL-i autod, mida Eestis kasumiga edasi müüa. Igal ööl võrdleb Carpik Euroopa automüügiportaalide kuulutusi auto24.ee hindadega ja saadab kella 7-ks nimekirja autodest, mida tasub Eestisse tuua ja edasi müüa. Iga auto juures on ostuhind, transport, registreerimistasu, automaks, oodatav müügihind ja puhaskasum.
 
-Carpik (carpik.eu) is a buy list for car dealers: EU cars you can resell in Estonia at a profit. Delivered every morning by 7:00, with all costs and Estonian taxes included.
+Carpik (carpik.eu) is a buy list for car dealers: EU cars you can resell in Estonia at a profit. Delivered every morning by 8:00, with all costs and Estonian taxes included.
 
 ## Põhifaktid
 

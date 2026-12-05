@@ -48,7 +48,7 @@ def test_daily_mail_goes_to_paying_and_email_to(tmp_path, monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY", "k")
     monkeypatch.setenv("STRIPE_API_KEY", "s")
     monkeypatch.setenv("EMAIL_TO", "omanik@x.ee")
-    monkeypatch.setattr(sb, "active_emails", lambda k: ["klient@firma.ee", "Omanik@x.ee"])
+    monkeypatch.setattr(sb, "active_subscribers", lambda k, c=None: {"klient@firma.ee": "start", "Omanik@x.ee": "start"})
     monkeypatch.setattr(mailer, "send", lambda *a, **k: calls.append(a[2]) or {"id": "1"})
     assert mailer.main(["--report", str(rep)]) == 0
     assert calls == ["klient@firma.ee", "Omanik@x.ee"]   # sama aadress ainult üks kord
@@ -63,9 +63,9 @@ def test_stripe_down_sends_only_email_to_and_fails(tmp_path, monkeypatch):
     monkeypatch.setenv("RESEND_API_KEY", "k")
     monkeypatch.setenv("STRIPE_API_KEY", "s")
     monkeypatch.setenv("EMAIL_TO", "omanik@x.ee")
-    def down(k):
+    def down(k, c=None):
         raise sb.StripeError("403")
-    monkeypatch.setattr(sb, "active_emails", down)
+    monkeypatch.setattr(sb, "active_subscribers", down)
     monkeypatch.setattr(mailer, "send", lambda *a, **k: calls.append(a[2]) or {"id": "1"})
     assert mailer.main(["--report", str(rep)]) == 1
     assert calls == ["omanik@x.ee"]
@@ -78,3 +78,68 @@ def test_demo_ends_with_payment_link():
     url = s["stripe"]["payment_link_url"]
     assert url.startswith("https://buy.stripe.com/")
     assert url in page and url in text and "Tahad sellist nimekirja igal hommikul?" in page and "99 €" in page
+
+
+PRO = {"price": {"id": "price_2", "unit_amount": 19900, "metadata": {"plan": sb.TAG, "tier": "pro"}}}
+
+
+def test_active_subscribers_tier(monkeypatch):
+    pages = [{"data": [sub("a@x.ee", [OURS]), sub("p@y.ee", [PRO]), sub("A@x.ee", [PRO]), sub("o@z.ee", [OTHER])],
+              "has_more": False}]
+    monkeypatch.setattr(sb, "call", lambda *a, **k: pages.pop(0))
+    assert sb.active_subscribers("k") == {"a@x.ee": "pro", "p@y.ee": "pro"}
+
+
+def _car(i):
+    return {"make": "BMW", "model": f"X{i}", "year": 2020, "km": 1, "fuel": "Diesel", "src": {"c": "DE"}, "buy": 1,
+            "transport": 1, "reg": 1, "tax": 1, "prep": 1, "risk": 1, "landed": 1, "sale": 2, "vatCost": 0,
+            "profit": 1, "margin": 0.1, "comps": 3}
+
+
+def test_pro_gets_30_cars_start_gets_10(tmp_path, monkeypatch):
+    rep = tmp_path / "r.json"
+    rep.write_text(json.dumps({"stats": {"date": "2026-12-05"}, "cars": [_car(i) for i in range(40)]}), encoding="utf-8")
+    sent = {}
+    monkeypatch.setenv("RESEND_API_KEY", "k")
+    monkeypatch.setenv("STRIPE_API_KEY", "s")
+    monkeypatch.setenv("EMAIL_TO", "omanik@x.ee")
+    monkeypatch.setattr(sb, "active_subscribers", lambda k, c=None: {"start@firma.ee": "start", "pro@firma.ee": "pro"})
+    monkeypatch.setattr(mailer, "send", lambda *a, **k: sent.update({a[2]: a[4]}) or {"id": "1"})
+    assert mailer.main(["--report", str(rep)]) == 0
+    assert set(sent) == {"start@firma.ee", "pro@firma.ee", "omanik@x.ee"}
+    assert sent["pro@firma.ee"].count("Ostuhind") == 30
+    assert sent["start@firma.ee"].count("Ostuhind") == 10
+    assert sent["omanik@x.ee"].count("Ostuhind") == 10
+
+
+def test_settings_have_pro_plan():
+    s = config.load_settings()
+    plans = sb.plans(s)
+    assert plans["start"]["amount_cents"] == 9900 and plans["pro"]["amount_cents"] == 19900
+    assert plans["pro"]["success_url"] == plans["start"]["success_url"]
+    assert s["email"]["max_cars"] == 10 and s["email"]["pro_max_cars"] == 30
+
+
+def test_setup_creates_pro_price_and_link(monkeypatch):
+    s = config.load_settings()
+    created = []
+    def fake(key, method, path, params=None, idem=None):
+        if method == "GET":
+            if path == "products":
+                return {"data": [{"id": "prod_1", "active": True, "metadata": {"plan": sb.TAG}}]}
+            if path == "prices":
+                return {"data": [{"id": "price_s", "unit_amount": 9900, "currency": "eur", "recurring": {"interval": "month"}}]}
+            if path == "payment_links":
+                return {"data": [{"id": "plink_s", "url": "https://buy.stripe.com/s", "active": True,
+                                  "metadata": {"plan": sb.TAG},
+                                  "after_completion": {"redirect": {"url": "https://carpik.eu/?tellitud=1"}}}]}
+            if path.endswith("/line_items"):
+                return {"data": [{"price": {"id": "price_s"}}]}
+        created.append((path, params))
+        return {"id": path + "_new", "url": "https://buy.stripe.com/pro"}
+    monkeypatch.setattr(sb, "call", fake)
+    r = sb.setup("k", s)
+    assert r["start_url"] == "https://buy.stripe.com/s" and r["pro_url"] == "https://buy.stripe.com/pro"
+    assert [c[0] for c in created] == ["prices", "payment_links"]
+    assert created[0][1]["unit_amount"] == 19900 and created[0][1]["metadata"]["tier"] == "pro"
+    assert created[1][1]["after_completion"]["redirect"]["url"] == "https://carpik.eu/?tellitud=1"
