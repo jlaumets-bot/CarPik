@@ -103,8 +103,8 @@ Armatuurlaud on `site/index.html` (Carpiki prototüüp, mis loeb `site/report.js
 ## TikToki igapäevane video
 
 `python -m autoscraper tiktok` võtab tänasest ostunimekirjast (`site/report.json`) kuni 8 autot (`tiktok.count`) ja teeb igast
-29-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
-Video stseenid: Carpiku sõnum ("Iga hommik: autod Euroopast, mis toovad Eestis kasumit"), tänane auto ja
+32-sekundilise 9:16 video (1080x1920 MP4), kaanepildi ja postituse teksti kausta `tiktok/<kuupäev>/`.
+Video stseenid: auto päris foto üle kogu ekraani (esimene kaader ja kaanepilt), Carpiku sõnum ("Iga hommik ostunimekiri EL-i autodest, mille kasum Eestis on juba välja arvutatud"), tänane auto ja
 marsruut, 1. ostuhind, 2. kõik kulud (transport, registreerimistasu, automaks, ettevalmistus, käibemaks),
 3. müügihind auto24 võrdluste põhjal, 4. puhaskasum, kutse (alates 99 € kuus, link profiilis).
 

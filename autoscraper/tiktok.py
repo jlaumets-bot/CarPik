@@ -29,7 +29,7 @@ log = logging.getLogger("autoscraper.tiktok")
 
 TEMPLATE = Path(__file__).with_name("tiktok_template.html")
 W, H = 1080, 1920
-DURATION = 29.0   # sekundit; peab klappima malli ajajoonega
+DURATION = 31.8   # sekundit; peab klappima malli ajajoonega
 
 # Riik -> (nimi, "kust" vorm)
 COUNTRY = {   # kood -> (nimi, "kust", "kus")
@@ -166,7 +166,7 @@ def caption(clip: Clip) -> str:
         f"Puhaskasum: ~{eur(clip.profit)}",
         "",
         "Hinnang kuulutuse hinna ja Carpiku arvutuse põhjal. Vaata auto enne ostu üle.",
-        "Carpik on autokaupmeestele: iga hommik kell 8-ks ostunimekiri EL-i autodest, mida Eestis kasumiga edasi müüa. Kulud ja Eesti maksud on arvestatud. Carpik ise autosid ei müü.",
+        "Carpik on autokaupmeestele: iga hommik kell 8-ks ostunimekiri EL-i autodest, mille kasum Eestis on juba välja arvutatud (kulud ja Eesti maksud sees). Päris kuulutused, kasum on hinnang. Carpik ise autosid ei müü.",
         "Alates 99 € kuus. Link profiilis.",
         "",
         "#autod #autoäri #autoimport #kasutatudautod #eesti #carpik",
@@ -216,7 +216,7 @@ def render(clip: Clip, out_mp4: Path, cover_png: Path, site_dir: Path, fps: int 
         finally:
             proc.stdin.close()
             proc.wait()
-        page.evaluate("render(23.2)")   # kasumi stseen
+        page.evaluate("render(1.2)")   # auto foto (Jörgen 05.12.2026: kaanepilt = auto pilt)
         page.screenshot(path=str(cover_png), type="png")
         b.close()
     tmp_html.unlink(missing_ok=True)

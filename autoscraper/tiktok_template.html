@@ -49,11 +49,19 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:
 .cta .logo svg{width:148px;height:148px}
 .cta .h1{font-size:88px;margin-top:60px}
 .price{font:800 56px/1 var(--display);color:var(--muted);margin-top:36px}
+.hero{position:absolute;inset:0;background:#0d1726;opacity:0;overflow:hidden}
+.hero .blur{position:absolute;inset:-60px;background:center/cover no-repeat;filter:blur(40px) brightness(.55)}
+.hero .pic{position:absolute;left:0;right:0;top:300px;height:900px;background:center/contain no-repeat}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(13,23,38,.55) 0%,rgba(13,23,38,0) 22%,rgba(13,23,38,0) 55%,rgba(13,23,38,.92) 82%)}
+.hero .cap{position:absolute;left:72px;right:180px;top:1230px;z-index:1}
+.hero .cap .h1{font-size:96px;text-shadow:0 4px 24px rgba(0,0,0,.5)}
+.hero .gain{display:inline-block;margin-top:28px;font:900 84px/1 var(--display);background:var(--pos);color:#0d1726;padding:20px 30px;border-radius:20px;font-variant-numeric:tabular-nums}
 .pill{display:inline-block;margin-top:56px;font:900 64px/1 var(--display);background:var(--signal);color:#0d1726;padding:32px 46px;border-radius:22px}
 </style>
 </head>
 <body>
 <div id="stage">
+  <div class="hero" id="s0"><div class="blur" id="hblur"></div><div class="pic" id="hpic"></div><div class="cap"><div class="h1" id="htitle"></div><div class="gain" id="hgain"></div></div></div>
   <div class="top" id="top">
     <div class="logo"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2343c8"/><path d="M19.2 9.3A6.6 6.6 0 1 0 19.2 18.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.2" cy="14" r="1.9" fill="#ffcc1f"/></svg><span>carpik</span></div>
     <div class="date" id="date"></div>
@@ -62,8 +70,8 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:
 
   <section class="scene" id="s1">
     <div class="kicker">Eesti autokauplejatele</div>
-    <div class="h1" style="margin-top:34px">Iga hommik ostunimekiri: EL-i autod <em>kasumiga</em> edasimüügiks.</div>
-    <div class="sub">Ostuhind, kõik kulud ja Eesti maksud, auto24 müügihind ja puhaskasum. Carpik ise autosid ei müü.</div>
+    <div class="h1" style="margin-top:34px">Iga hommik ostunimekiri EL-i autodest, mille <em>kasum</em> Eestis on juba välja arvutatud.</div>
+    <div class="sub">Päris kuulutused: ostuhind, kõik kulud ja Eesti maksud, auto24 müügihind. Carpik ise autosid ei müü.</div>
   </section>
 
   <section class="scene" id="s2">
@@ -101,7 +109,7 @@ html,body{width:1080px;height:1920px;overflow:hidden;background:var(--bg);color:
 
   <section class="scene cta" id="s7">
     <div class="logo"><svg viewBox="0 0 28 28"><rect width="28" height="28" rx="8" fill="#2343c8"/><path d="M19.2 9.3A6.6 6.6 0 1 0 19.2 18.7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><circle cx="21.2" cy="14" r="1.9" fill="#ffcc1f"/></svg><span>carpik</span></div>
-    <div class="h1">Selline ostunimekiri autokaupmehele igal hommikul kell 8-ks.</div>
+    <div class="h1">Selline ostunimekiri autokaupmehele iga hommik kell&nbsp;8&#8209;ks.</div>
     <div class="price">Alates 99 € kuus</div>
     <div><span class="pill">Link profiilis</span></div>
   </section>
@@ -113,12 +121,16 @@ const sp = n => Math.round(n).toLocaleString("en-US").replace(/,/g, " ");
 const fmt = n => sp(n) + " €";
 const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 const ease = x => 1 - Math.pow(1 - clamp(x), 3);
-const S = {s1: [0, 4.2], s2: [4.2, 7.8], s3: [7.8, 10.6], s4: [10.6, 17.2], s5: [17.2, 20.6], s6: [20.6, 25.0], s7: [25.0, 29.2]};
-const TOTAL = 29.0, T = 0.35;
+const H = 2.8;   // 0..H: auto foto üle kogu ekraani (esimene kaader ja kaanepilt)
+const S = {s0: [0, H], s1: [H, H + 4.2], s2: [H + 4.2, H + 7.8], s3: [H + 7.8, H + 10.6], s4: [H + 10.6, H + 17.2], s5: [H + 17.2, H + 20.6], s6: [H + 20.6, H + 25.0], s7: [H + 25.0, H + 29.2]};
+const TOTAL = H + 29.0, T = 0.35;
 
 $("date").textContent = D.date_label || "";
 $("s2k").textContent = D.kicker || "Leid ostunimekirjast";
 $("title").textContent = `${D.title} ${D.year}`;
+$("htitle").textContent = `${D.title} ${D.year}`;
+$("hgain").textContent = `+${fmt(D.profit)} kasum`;
+if (D.photo) { $("hblur").style.backgroundImage = $("hpic").style.backgroundImage = `url("${D.photo}")`; }
 $("cc").textContent = D.country;
 if (D.photo) { $("photo").style.backgroundImage = `url("${D.photo}")`; $("credit").textContent = D.photo_credit ? "Illustreeriv foto" : ""; }
 else { $("photo").classList.add("nophoto"); $("photo").textContent = D.title.split(" ")[0]; }
@@ -146,7 +158,7 @@ $("eq").innerHTML = `<span><i style="font-style:normal">Müük</i><b>${fmt(D.sal
 
 function vis(id, t) {
   const [a, b] = S[id];
-  const inn = ease((t - a) / T), out = id === "s7" ? 1 : 1 - ease((t - (b - T)) / T);
+  const inn = id === "s0" ? 1 : ease((t - a) / T), out = id === "s7" ? 1 : 1 - ease((t - (b - T)) / T);
   const el = $(id);
   el.style.opacity = Math.min(inn, out);
   el.style.transform = `translateY(${(1 - inn) * 70 - (1 - out) * 70}px)`;
@@ -155,7 +167,9 @@ function vis(id, t) {
 
 window.render = function (t) {
   $("bar").style.width = (clamp(t / TOTAL) * 100) + "%";
-  let k = vis("s1", t);
+  let k = vis("s0", t);
+  $("hpic").style.transform = `scale(${1.08 - 0.08 * ease(k / H)})`;
+  k = vis("s1", t);
   k = vis("s2", t);
   $("arrow").style.clipPath = `inset(0 ${100 - ease((k - 0.3) / 1.0) * 100}% 0 0)`;
   $("photo").style.transform = `scale(${1.06 - 0.06 * ease(k / 3.5)})`;
