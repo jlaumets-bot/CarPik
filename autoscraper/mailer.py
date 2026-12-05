@@ -63,6 +63,17 @@ def recipients(settings: dict, paying: list[str] | None = None) -> list[str]:
     return out
 
 
+def equip_text(c: dict) -> str | None:
+    """Varustuse märge kirja: tase + olulised varustused + nelikveo märkus. None, kui andmeid pole."""
+    from .equipment import label_et
+    eq = c.get("equip") or {}
+    parts = [p for p in (label_et(eq), eq.get("awdNote")) if p]
+    if not parts:
+        return None
+    have = eq.get("have") or []
+    return ". ".join(parts) + (f". Olemas: {', '.join(have[:6])}" if have and eq.get("level") else "")
+
+
 def _car_html(i: int, c: dict) -> str:
     e = html.escape
     title = f"{c['make']} {c['model']} · {c['year']}"
@@ -86,6 +97,8 @@ def _car_html(i: int, c: dict) -> str:
         f'<tr><td style="padding:3px 0;color:#555">{e(k)}</td><td style="padding:3px 0;text-align:right">{v}</td></tr>'
         for k, v in rows)
     link = (f'<a href="{e(c["url"])}" style="color:#0b5cff">Ava kuulutus →</a>') if c.get("url") else ""
+    eq = equip_text(c)
+    eq_html = f'<div style="font-size:13px;color:#444;margin:0 0 8px">{e(eq)}</div>' if eq else ""
     return f"""
 <div style="border:1px solid #e5e5e5;border-radius:10px;padding:16px;margin:0 0 16px">
   {img}
@@ -93,7 +106,7 @@ def _car_html(i: int, c: dict) -> str:
   <div style="color:#666;font-size:13px;margin:2px 0 10px">{e(sub)}</div>
   <div style="font-size:20px;font-weight:700;color:#0a8a3a;margin:0 0 8px">Kasum ~{eur(c['profit'])}
     <span style="font-size:13px;font-weight:400;color:#666">({round(c['margin'] * 100)}%)</span></div>
-  <table style="width:100%;font-size:13px;border-collapse:collapse">{table}</table>
+  {eq_html}<table style="width:100%;font-size:13px;border-collapse:collapse">{table}</table>
   <div style="margin-top:10px;font-size:14px">{link}</div>
 </div>"""
 
@@ -154,8 +167,10 @@ def build(report: dict, settings: dict, demo: bool = False, tier: str = "start")
     lines = [title, "", intro, ""]
     for i, c in enumerate(cars, 1):
         lines += [f"{i}. {c['make']} {c['model']} {c['year']}, {c['km']} km, {COUNTRY.get(c['src']['c'], c['src']['c'])}",
-                  f"   Ost {eur(c['buy'])} · omahind Eestis {eur(c['landed'])} · müük {eur(c['sale'])} · kasum ~{eur(c['profit'])}",
-                  f"   {c.get('url') or ''}", ""]
+                  f"   Ost {eur(c['buy'])} · omahind Eestis {eur(c['landed'])} · müük {eur(c['sale'])} · kasum ~{eur(c['profit'])}"]
+        if equip_text(c):
+            lines.append(f"   {equip_text(c)}")
+        lines += [f"   {c.get('url') or ''}", ""]
     if tail:
         lines.append(tail)
     return subject, page, "\n".join(lines)

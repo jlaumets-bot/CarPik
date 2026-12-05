@@ -18,6 +18,7 @@ from pathlib import Path
 
 from . import config, costs, fx, report
 from .db import DB
+from .equipment import Equipment
 from .matching import Comparables, SpecFiller
 from .normalize import normalize
 
@@ -165,6 +166,7 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
     cands = dedup(db.active("source", today - timedelta(days=rcfg["candidate_max_age_days"])))
     comps = Comparables(home, m)
     specs = SpecFiller(cands)
+    equip = Equipment(cands)
     dom = db.days_on_market()
     cards, checked = [], 0
     from collections import Counter
@@ -199,7 +201,7 @@ def build_report(db: DB, settings: dict, today: date, run_summary: dict | None =
             why["kasum liiga väike"] += 1
             continue
         days = dom.get((car["make"], car["model_key"]), settings["dealer"]["holding_days"])
-        cards.append(report.to_card(car, est, cost, days, today))
+        cards.append(report.to_card(car, est, cost, days, today, equip.note(car, est["comp_list"])))
     log.info("Põhjused: %s", dict(why))
     key = lambda x: (x["make"], x["model_key"], x["fuel"], x["gearbox"])  # noqa: E731
     log.info("auto24 top mudelid: %s", Counter(key(h) for h in home).most_common(12))

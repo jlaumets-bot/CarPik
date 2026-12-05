@@ -196,6 +196,10 @@ COMMON = {
     "accident_free": ["accidentFree", "isAccidentFree"],
     "damaged": ["isCurrentlyDamaged", "damaged", "isDamaged", "accidentDamaged", "hasDamage"],
     "roadworthy": ["isRoadworthy"],
+    "features": ["features", "equipment"],
+    "interior": ["interiorMaterial"],
+    "park_assists": ["parkAssists"],
+    "drive": ["drive", "driveTrain", "drivetrain"],
     "description": ["description", "descriptionText", "body", "text"],
     "price_rating": ["priceRating", "priceEvaluation"],
 }
@@ -335,6 +339,10 @@ def normalize(source: str, site: str, default_country: str, rec: dict, currency:
         "accident_free": accident_free,
         "damaged": damaged,
         "roadworthy": _boolish(g["roadworthy"]),
+        "features": [str(f)[:60] for f in g["features"]][:120] if isinstance(g["features"], list) else None,
+        "interior": str(g["interior"])[:60] if isinstance(g["interior"], str) else None,
+        "park_assists": str(g["park_assists"])[:120] if isinstance(g["park_assists"], str) else None,
+        "drive": str(g["drive"])[:40] if isinstance(g["drive"], str) else None,
         "service_history": service,
         "price_rating": g["price_rating"] if isinstance(g["price_rating"], str) else None,
     }
