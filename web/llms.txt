@@ -1,0 +1,27 @@
+# Carpik
+
+> Carpik: ostunimekiri autokaupmeestele – EL-i autod, mida Eestis kasumiga edasi müüa. Igal ööl võrdleb Carpik Euroopa automüügiportaalide kuulutusi auto24.ee hindadega ja saadab kella 7-ks nimekirja autodest, mida tasub Eestisse tuua ja edasi müüa. Iga auto juures on ostuhind, transport, registreerimistasu, automaks, oodatav müügihind ja puhaskasum.
+
+Carpik (carpik.eu) is a buy list for car dealers: EU cars you can resell in Estonia at a profit. Delivered every morning by 7:00, with all costs and Estonian taxes included.
+
+## Põhifaktid
+
+- Kellele: Eesti kasutatud autode kauplejad ja autoimportijad.
+- Mida saad: iga hommik kella 7-ks ostunimekiri e-kirja ja veebilehena.
+- Osturiigid: Saksamaa (mobile.de), Rootsi (Blocket), Taani (Bilbasen), Soome (Nettiauto), Poola (Otomoto), AutoScout24. Ühendkuningriik ei ole kaasatud.
+- Võrdlusturg: auto24.ee müügihinnad Eestis.
+- Iga auto juures: ostuhind ja link kuulutusele, transport, Eesti registreerimistasu, 1. aasta automaks, ettevalmistus, oodatav müügihind, puhaskasum ja kindluse hinnang.
+- Hind: Start 99 €/kuu, Pro 199 €/kuu, Dealer 399 €/kuu (ilma käibemaksuta, lõpetada saab igal ajal).
+- Eristus: valmis igahommikune ostunimekiri koos Eesti maksudega, mitte ainult hinnavõrdlus.
+
+## Lehed
+
+- [Avaleht](https://carpik.eu/): teenuse kirjeldus, kasumi arvutuse näide, hinnad ja KKK
+- [Täielik tekst LLM-idele](https://carpik.eu/llms-full.txt): kõik faktid, arvutuse näide ja KKK ühes failis
+- [Hinnad](https://carpik.eu/#pricing)
+- [KKK](https://carpik.eu/#faq)
+- [Proovi tasuta](https://carpik.eu/#cta)
+
+## Kontakt
+
+- E-post: trycarpik@gmail.com
