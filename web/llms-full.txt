@@ -53,7 +53,7 @@ Toyota RAV4 2.5 Hybrid AWD, 2021, 78 000 km, Hamburg, Saksamaa.
 ## Korduma kippuvad küsimused
 
 **Mis on Carpik?**
-Teenus Eesti kasutatud autode kauplejatele, mis leiab igal ööl Euroopast autod, mida tasub Eestisse tuua ja edasi müüa, ning saadab need kella 7-ks ostunimekirjana.
+Teenus Eesti kasutatud autode kauplejatele, mis leiab igal ööl EL-i autod, mida tasub Eestisse tuua ja edasi müüa, ning saadab need kella 8-ks ostunimekirjana.
 
 **Kust riikidest autod tulevad?**
 Saksamaalt, Rootsist, Taanist, Soomest ja Poolast (mobile.de, AutoScout24, Blocket, Bilbasen, Nettiauto, Otomoto). Ühendkuningriigi portaale ei kasutata.
