@@ -125,4 +125,4 @@ stripe:
   pro:
     price_nickname: "Pro 199 €/kuu"
     amount_cents: 19900
-    payment_link_url: ""   # täidetakse pärast `stripe_billing setup` käivitamist
+    payment_link_url: https://buy.stripe.com/fZudR83Xt9klcMQ7Q63Ru01   # loodud 2026-12-05 (plink_1UjHLQBCEW6BfrOqXyzfbyVz)
