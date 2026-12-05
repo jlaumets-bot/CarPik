@@ -1,0 +1,39 @@
+{
+ "title": "Volkswagen Tiguan",
+ "year": 2020,
+ "km": 90000,
+ "fuel": "diisel",
+ "country": "DE",
+ "country_name": "Saksamaa",
+ "country_from": "Saksamaalt",
+ "country_in": "Saksamaal",
+ "route_km": 1650,
+ "vat_mode": "margin",
+ "buy": 17900,
+ "transport": 690,
+ "reg": 700,
+ "tax": 16,
+ "other": 704,
+ "vat": 870,
+ "sale": 22400,
+ "comps": 5,
+ "comp_prices": [
+  19700,
+  23500,
+  25900,
+  25000,
+  16600
+ ],
+ "profit": 1520,
+ "margin_pct": 7.6,
+ "photo": "/home/runner/work/CarPik/CarPik/tiktok/2026-12-05/3-volkswagen-tiguan-2020-foto.jpg",
+ "photo_credit": null,
+ "estimated_tax": true,
+ "scanned": 3974,
+ "countries": [
+  "DE"
+ ],
+ "on_list": 22,
+ "date_label": "5.12.2026",
+ "kicker": "Leid ostunimekirjast"
+}

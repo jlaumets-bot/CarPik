@@ -1,0 +1,38 @@
+{
+ "title": "Toyota RAV 4",
+ "year": 2019,
+ "km": 90000,
+ "fuel": "hübriid",
+ "country": "DE",
+ "country_name": "Saksamaa",
+ "country_from": "Saksamaalt",
+ "country_in": "Saksamaal",
+ "route_km": 1650,
+ "vat_mode": "margin",
+ "buy": 20000,
+ "transport": 690,
+ "reg": 830,
+ "tax": 20,
+ "other": 750,
+ "vat": 1280,
+ "sale": 26600,
+ "comps": 4,
+ "comp_prices": [
+  26500,
+  27000,
+  30000,
+  30500
+ ],
+ "profit": 3030,
+ "margin_pct": 13.6,
+ "photo": "/home/runner/work/CarPik/CarPik/tiktok/2026-12-05/4-toyota-rav-4-2019-foto.jpg",
+ "photo_credit": null,
+ "estimated_tax": true,
+ "scanned": 3974,
+ "countries": [
+  "DE"
+ ],
+ "on_list": 22,
+ "date_label": "5.12.2026",
+ "kicker": "Leid ostunimekirjast"
+}

@@ -1,0 +1,42 @@
+{
+ "title": "BMW 520 d",
+ "year": 2018,
+ "km": 124000,
+ "fuel": "diisel",
+ "country": "DE",
+ "country_name": "Saksamaa",
+ "country_from": "Saksamaalt",
+ "country_in": "Saksamaal",
+ "route_km": 1650,
+ "vat_mode": "margin",
+ "buy": 15900,
+ "transport": 690,
+ "reg": 760,
+ "tax": 19,
+ "other": 671,
+ "vat": 1200,
+ "sale": 22100,
+ "comps": 8,
+ "comp_prices": [
+  22500,
+  22500,
+  24000,
+  23500,
+  21900,
+  17900,
+  26500,
+  21000
+ ],
+ "profit": 2860,
+ "margin_pct": 15.9,
+ "photo": "/home/runner/work/CarPik/CarPik/tiktok/2026-12-05/7-bmw-520-d-2018-foto.jpg",
+ "photo_credit": null,
+ "estimated_tax": true,
+ "scanned": 3974,
+ "countries": [
+  "DE"
+ ],
+ "on_list": 22,
+ "date_label": "5.12.2026",
+ "kicker": "Leid ostunimekirjast"
+}

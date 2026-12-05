@@ -1,0 +1,43 @@
+{
+ "title": "BMW X5 xDrive",
+ "year": 2017,
+ "km": 120000,
+ "fuel": "diisel",
+ "country": "BE",
+ "country_name": "Belgia",
+ "country_from": "Belgiast",
+ "country_in": "Belgias",
+ "route_km": 2050,
+ "vat_mode": "margin",
+ "buy": 13200,
+ "transport": 860,
+ "reg": 1190,
+ "tax": 31,
+ "other": 609,
+ "vat": 2350,
+ "sale": 25300,
+ "comps": 9,
+ "comp_prices": [
+  28500,
+  47000,
+  31500,
+  37900,
+  26000,
+  22900,
+  22500,
+  27500,
+  27000
+ ],
+ "profit": 7060,
+ "margin_pct": 44.4,
+ "photo": "/home/runner/work/CarPik/CarPik/tiktok/2026-12-05/5-bmw-x5-xdrive-2017-foto.jpg",
+ "photo_credit": null,
+ "estimated_tax": true,
+ "scanned": 3974,
+ "countries": [
+  "DE"
+ ],
+ "on_list": 40,
+ "date_label": "5.12.2026",
+ "kicker": "Leid ostunimekirjast"
+}

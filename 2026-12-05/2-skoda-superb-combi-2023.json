@@ -1,0 +1,42 @@
+{
+ "title": "Skoda Superb Combi",
+ "year": 2023,
+ "km": 118000,
+ "fuel": "diisel",
+ "country": "DE",
+ "country_name": "Saksamaa",
+ "country_from": "Saksamaalt",
+ "country_in": "Saksamaal",
+ "route_km": 1650,
+ "vat_mode": "net",
+ "buy": 15700,
+ "transport": 690,
+ "reg": 720,
+ "tax": 9,
+ "other": 661,
+ "vat": 5220,
+ "sale": 27000,
+ "comps": 8,
+ "comp_prices": [
+  24000,
+  24500,
+  39900,
+  39900,
+  22000,
+  27600,
+  34900,
+  24900
+ ],
+ "profit": 4000,
+ "margin_pct": 22.5,
+ "photo": "/home/runner/work/CarPik/CarPik/tiktok/2026-12-05/2-skoda-superb-combi-2023-foto.jpg",
+ "photo_credit": null,
+ "estimated_tax": true,
+ "scanned": 3974,
+ "countries": [
+  "DE"
+ ],
+ "on_list": 40,
+ "date_label": "5.12.2026",
+ "kicker": "Leid ostunimekirjast"
+}
